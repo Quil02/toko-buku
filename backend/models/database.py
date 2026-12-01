@@ -95,6 +95,30 @@ def init_db():
         )
     ''')
 
+    # Buku yang dikelola admin: override untuk buku Open Library
+    # (judul/harga/dll, NULL = pakai nilai Open Library) atau buku lokal
+    # sepenuhnya (is_local = 1, id "local-..."). is_hidden = 1 artinya
+    # buku disembunyikan dari katalog dan halaman detail.
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS admin_books (
+            book_id TEXT PRIMARY KEY,
+            title TEXT,
+            authors TEXT,
+            publisher TEXT,
+            published_date TEXT,
+            description TEXT,
+            thumbnail TEXT,
+            category TEXT,
+            price INTEGER,
+            language TEXT,
+            page_count INTEGER,
+            is_local INTEGER NOT NULL DEFAULT 0,
+            is_hidden INTEGER NOT NULL DEFAULT 0,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        )
+    ''')
+
     # Migrasi untuk database lama
     ensure_column(cursor, "cart", "quantity", "INTEGER NOT NULL DEFAULT 1")
     ensure_column(cursor, "transactions", "buyerName", "TEXT")

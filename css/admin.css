@@ -433,6 +433,99 @@
     background: var(--text-muted) !important;
 }
 
+/* ---- Kelola buku ---- */
+.book-cell {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+}
+.book-cell small {
+    display: block;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+.book-id-cell {
+    font-family: monospace;
+}
+.book-thumb {
+    width: 40px;
+    height: 56px;
+    object-fit: cover;
+    border-radius: 4px;
+    flex-shrink: 0;
+}
+.ol-search-box {
+    margin-bottom: 1rem;
+}
+.ol-result {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--border);
+}
+.ol-result-info {
+    flex: 1;
+    min-width: 0;
+}
+.ol-result-info small {
+    display: block;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+}
+.form-group-wide {
+    grid-column: 1 / -1;
+}
+.form-label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+}
+.form-input {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.9rem;
+    box-sizing: border-box;
+}
+textarea.form-input {
+    resize: vertical;
+}
+.form-hint {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    margin: 0 0 1rem;
+}
+.form-error {
+    color: var(--error, #dc2626);
+    font-size: 0.85rem;
+    margin: 0.75rem 0 0;
+}
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+.form-actions .btn-danger {
+    margin-right: auto;
+}
+.form-check {
+    font-size: 0.9rem;
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
 /* ---- Responsive ---- */
 @media (max-width: 640px) {
     .admin-stats {
@@ -451,6 +544,9 @@
     .section-header {
         flex-direction: column;
         align-items: flex-start;
+    }
+    .form-grid {
+        grid-template-columns: 1fr;
     }
 }
 @media (max-width: 400px) {

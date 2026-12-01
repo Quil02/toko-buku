@@ -31,6 +31,7 @@ Aplikasi toko buku online dengan katalog buku dari Open Library API, keranjang b
 - ✅ Riwayat pembelian
 - ✅ Perpustakaan pribadi (buku yang sudah dibeli)
 - ✅ Dashboard admin (statistik, transaksi, dan manajemen pengguna)
+- ✅ Kelola buku (admin): tambah buku sendiri, ubah detail & harga buku Open Library, sembunyikan buku dari katalog
 - ✅ Softban akun pengguna (nonaktifkan/aktifkan kembali; login akun nonaktif ditolak)
 - ✅ Mode gelap dan navigasi mobile responsive
 - ✅ Data buku real-time dari Open Library API
@@ -67,7 +68,7 @@ backend/
 │   ├── wishlist.py                # GET/POST/DELETE /api/wishlist/*
 │   ├── transaction.py             # GET/POST /api/transactions/*
 │   ├── rating.py                  # GET/POST/DELETE /api/books/{id}/ratings
-│   └── admin.py                   # /api/admin/* (stats, transaksi, kelola user)
+│   └── admin.py                   # /api/admin/* (stats, transaksi, kelola user, kelola buku)
 └── utils/                          # UTILITIES: Helper functions
     ├── pricing.py                 # generate_price_from_id()
     ├── helpers.py                 # get_timestamp()
@@ -136,7 +137,6 @@ toko-buku-mvc/
 ├── 📄 pyproject.toml, uv.lock      # Python dependencies
 ├── 📄 .python-version              # Python 3.12
 ├── 📚 README.md                    # Dokumentasi lengkap (file ini)
-├── 📝 AGENTS.md                    # Panduan development untuk AI/developer
 │
 ├── backend/                         # ⚙️ BACKEND (FastAPI - MVC Pattern)
 │   ├── app.py                      # Entry point: FastAPI app, CORS, mount routers
@@ -445,6 +445,11 @@ Satu rating per user per buku (kirim ulang = ubah). Hanya pembeli buku yang bisa
 | `GET` | `/api/admin/users` | Semua user non-admin + ringkasan transaksi + status `isActive` |
 | `PATCH` | `/api/admin/users/{user_id}/ban` | Nonaktifkan akun (softban) |
 | `PATCH` | `/api/admin/users/{user_id}/unban` | Aktifkan kembali akun |
+| `GET` | `/api/admin/books` | Semua buku yang dikelola admin (override + lokal + disembunyikan) |
+| `POST` | `/api/admin/books` | Tambah buku lokal baru, atau kelola (override/sembunyikan) satu buku Open Library |
+| `PUT` | `/api/admin/books/{book_id}` | Ubah buku yang dikelola (sebagian field boleh; field kosong = hapus override) |
+| `DELETE` | `/api/admin/books/{book_id}` | Hapus data kelola (buku OL kembali normal; buku lokal hilang dari katalog) |
+| `GET` | `/api/books/managed` | Data kelola untuk katalog & detail **[publik]** — `{overrides, hidden, local}` |
 
 **Response `GET /api/admin/stats` (ringkas):**
 ```json
@@ -518,6 +523,19 @@ Similar dengan `cart`, tanpa kolom `quantity`.
 | `buyerEmail` | TEXT | - |
 | `paymentDetail` | TEXT | JSON object |
 | `createdAt` | TEXT | NOT NULL |
+
+#### `admin_books`
+Buku yang dikelola admin. Katalog sendiri TIDAK disimpan di database
+(buku diambil langsung dari Open Library) — tabel ini hanya menyimpan
+override, buku lokal, dan status sembunyi.
+
+| Kolom | Tipe | Catatan |
+|-------|------|---------|
+| `book_id` | TEXT | PRIMARY KEY — id Open Library (mis. `OL45804W`) atau `local-...` untuk buku lokal |
+| `title`, `authors`, `publisher`, `published_date`, `description`, `thumbnail`, `category`, `price`, `language`, `page_count` | TEXT/INTEGER | Field yang di-override; `NULL` = pakai nilai Open Library (buku lokal: `title` + `price` wajib) |
+| `is_local` | INTEGER | `1` = buku lokal (tersimpan penuh di sini) |
+| `is_hidden` | INTEGER | `1` = disembunyikan dari katalog & halaman detail |
+| `created_at`, `updated_at` | TEXT | NOT NULL |
 
 ---
 

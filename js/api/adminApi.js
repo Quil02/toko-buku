@@ -79,3 +79,80 @@ export async function unbanUser(userId) {
     }
     return response.json();
 }
+
+/**
+ * Daftar semua buku yang dikelola admin
+ * (override Open Library + buku lokal + yang disembunyikan)
+ */
+export async function getAdminBooks() {
+    const token = getToken();
+    const response = await fetch(`${API_BASE}/api/admin/books`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+    });
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.detail || 'Gagal mengambil data buku');
+    }
+    return response.json();
+}
+
+/**
+ * Tambah buku lokal baru, atau kelola (override/sembunyikan)
+ * satu buku Open Library. payload: { is_local, book_id?, title?,
+ * authors?, publisher?, published_date?, description?, thumbnail?,
+ * category?, price?, language?, page_count?, is_hidden? }
+ */
+export async function createAdminBook(payload) {
+    const token = getToken();
+    const response = await fetch(`${API_BASE}/api/admin/books`, {
+        method: 'POST',
+        headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+    });
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.detail || 'Gagal menyimpan buku');
+    }
+    return response.json();
+}
+
+/**
+ * Ubah buku yang dikelola admin (sebagian field boleh).
+ * Field kosong berarti hapus override field itu.
+ */
+export async function updateAdminBook(bookId, payload) {
+    const token = getToken();
+    const response = await fetch(`${API_BASE}/api/admin/books/${encodeURIComponent(bookId)}`, {
+        method: 'PUT',
+        headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+    });
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.detail || 'Gagal mengubah buku');
+    }
+    return response.json();
+}
+
+/**
+ * Hapus data kelola admin untuk satu buku.
+ * Buku Open Library kembali normal; buku lokal hilang dari katalog.
+ */
+export async function deleteAdminBook(bookId) {
+    const token = getToken();
+    const response = await fetch(`${API_BASE}/api/admin/books/${encodeURIComponent(bookId)}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${token}` }
+    });
+    if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.detail || 'Gagal menghapus buku');
+    }
+    return response.json();
+}

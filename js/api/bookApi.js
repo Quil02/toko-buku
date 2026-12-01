@@ -1,5 +1,9 @@
+import { CONFIG } from '../config.js';
+
 const OPEN_LIBRARY_BASE_URL = 'https://openlibrary.org';
 const OPEN_LIBRARY_COVERS_URL = 'https://covers.openlibrary.org/b/id';
+// Backend sendiri (origin yang sama) — untuk data kelola admin.
+const API_BASE = CONFIG.API_BASE_URL;
 
 /**
  * Menghasilkan harga deterministik realistis (Rp 7.000 - Rp 20.000) berdasarkan string ID
@@ -396,10 +400,60 @@ export async function fetchBookById(id) {
   }
 }
 
+/**
+ * Data kelola admin dari backend (publik): override buku Open Library,
+ * id buku yang disembunyikan, dan buku lokal. Di-cache per halaman —
+ * kalau admin mengubah sesuatu, katalog perlu refresh untuk melihatnya.
+ */
+let managedBooksCache = null;
+
+export async function getManagedBooks() {
+  if (managedBooksCache) return managedBooksCache;
+  try {
+    const response = await fetch(`${API_BASE}/api/books/managed`);
+    if (!response.ok) throw new Error('gagal');
+    managedBooksCache = await response.json();
+  } catch {
+    managedBooksCache = { overrides: {}, hidden: [], local: [] };
+  }
+  return managedBooksCache;
+}
+
+export function clearManagedBooksCache() {
+  managedBooksCache = null;
+}
+
+/**
+ * Terapkan data kelola admin ke daftar buku Open Library:
+ * buang yang disembunyikan, timpa field yang di-override, lalu
+ * tambahkan buku lokal (di kategorinya sendiri, atau di semua
+ * kategori kalau tidak ada kategori dipilih; saat mencari, buku
+ * lokal ikut masuk supaya filter lokal bisa mencocokkannya).
+ */
+export function applyManagedBooks(books, managed, { query = '', category = '' } = {}) {
+  const hidden = new Set(managed?.hidden || []);
+  const overrides = managed?.overrides || {};
+  const out = [];
+  for (const book of books || []) {
+    if (hidden.has(book.id)) continue;
+    const ov = overrides[book.id];
+    out.push(ov ? { ...book, ...ov } : book);
+  }
+  for (const local of managed?.local || []) {
+    if (hidden.has(local.id)) continue;
+    if (category && local.category !== category) continue;
+    out.push(local);
+  }
+  return out;
+}
+
 export default {
   extractWorkId,
   normalizeBookData,
   normalizeWorkDetail,
   fetchBooks,
-  fetchBookById
+  fetchBookById,
+  getManagedBooks,
+  clearManagedBooksCache,
+  applyManagedBooks
 };
