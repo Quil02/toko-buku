@@ -135,6 +135,7 @@ toko-buku-mvc/
 ├── 🚀 run.py                       # Bootstrap: gabung backend + frontend di port 8000
 ├── 📄 run.bat                      # Windows launcher (double-click)
 ├── 📄 pyproject.toml, uv.lock      # Python dependencies
+├── 📄 requirements.txt            # Untuk pip + venv (fastapi, uvicorn)
 ├── 📄 .python-version              # Python 3.12
 ├── 📚 README.md                    # Dokumentasi lengkap (file ini)
 │
@@ -291,7 +292,7 @@ uv sync
 ```powershell
 python -m venv .venv
 .venv\Scripts\activate
-pip install fastapi uvicorn
+pip install -r requirements.txt
 ```
 
 ### Menjalankan Server
