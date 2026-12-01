@@ -409,6 +409,7 @@ Satu rating per user per buku (kirim ulang = ubah). Hanya pembeli buku yang bisa
 | `GET` | `/api/books/{book_id}/ratings` | Rata-rata, jumlah, sebaran 1-5, daftar ulasan (+ `myRating` kalau login) |
 | `POST` | `/api/books/{book_id}/ratings` | Simpan/ubah rating **[Auth, harus sudah beli]** |
 | `DELETE` | `/api/books/{book_id}/ratings` | Hapus rating sendiri **[Auth]** |
+| `GET` | `/api/books/ratings/averages?ids=id1,id2` | Rata-rata + jumlah untuk banyak buku (kartu katalog, keranjang, wishlist; maks 100 id) |
 
 **Body POST /api/books/{book_id}/ratings:**
 ```json
