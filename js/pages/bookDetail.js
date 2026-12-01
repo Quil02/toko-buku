@@ -1,5 +1,5 @@
 import { initMobileNav } from '../utils/mobileNav.js';
-import { fetchBookById } from '../api/bookApi.js';
+import { fetchBookById, getManagedBooks } from '../api/bookApi.js';
 import { addToWishlist, isInWishlist, removeFromWishlist } from '../api/wishlistApi.js';
 import { addToCart, isInCart } from '../api/cartApi.js';
 import { isPurchased, formatDate } from '../api/paymentApi.js';
@@ -282,7 +282,33 @@ async function loadBookDetail() {
   renderDetailSkeleton();
 
   try {
-    const book = await fetchBookById(bookId);
+    const managed = await getManagedBooks();
+
+    // Buku yang disembunyikan admin: detailnya tidak bisa dibuka.
+    if ((managed.hidden || []).includes(bookId)) {
+      breadcrumbTitle.textContent = 'Buku Tidak Tersedia';
+      bookDetailWrapper.innerHTML = `
+        <div class="catalog-state">
+          <div class="catalog-state-icon">📖</div>
+          <h3 class="catalog-state-title">Buku Tidak Tersedia</h3>
+          <p class="catalog-state-desc">Buku ini sudah tidak tersedia di toko.</p>
+        </div>
+      `;
+      return;
+    }
+
+    // Buku lokal admin: datanya langsung dari backend, bukan Open Library.
+    const localBook = (managed.local || []).find(b => b.id === bookId);
+    let book;
+    if (localBook) {
+      book = localBook;
+    } else {
+      book = await fetchBookById(bookId);
+      // Terapkan override admin (judul, harga, deskripsi, dst).
+      const override = (managed.overrides || {})[bookId];
+      if (override) book = { ...book, ...override };
+    }
+
     try {
       const cached = JSON.parse(sessionStorage.getItem('tokobuku_cached_books') || '[]');
       const idx = cached.findIndex(b => b.id === book.id);
@@ -303,7 +329,10 @@ async function loadBookDetail() {
     const alreadyPurchased  = isUserLoggedIn ? await isPurchased(book.id) : false;
     const checkoutUrl       = buildCheckoutUrl(book);
 
-    // URL ke Open Library untuk baca buku yang sudah dibeli
+    // URL ke Open Library untuk baca buku yang sudah dibeli.
+    // Buku lokal tidak punya halaman Open Library — tidak ada
+    // tombol Baca untuknya.
+    const isLocalBook = String(book.id).startsWith('local-');
     const cleanId  = String(book.id).replace(/^\/works\//, '').replace(/^\//, '');
     const readUrl  = `https://openlibrary.org/works/${encodeURIComponent(cleanId)}`;
 
@@ -331,7 +360,7 @@ async function loadBookDetail() {
           <div class="book-detail-actions">
             ${isUserLoggedIn
               ? alreadyPurchased
-                ? `<a href="${readUrl}" target="_blank" rel="noopener" class="btn btn-primary btn-action-buy">📖 Baca Buku</a>
+                ? `${isLocalBook ? '' : `<a href="${readUrl}" target="_blank" rel="noopener" class="btn btn-primary btn-action-buy">📖 Baca Buku</a>`}
                    <span class="purchased-badge">✅ Sudah Dibeli</span>
                    <button class="btn btn-outline btn-action-wishlist ${alreadyInWishlist ? 'in-wishlist' : ''}" id="btnWishlist">
                      ${alreadyInWishlist ? '❤️ Sudah di Wishlist' : '🤍 Tambah ke Wishlist'}
