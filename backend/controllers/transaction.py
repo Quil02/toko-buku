@@ -10,12 +10,11 @@ router = APIRouter()
 
 # Katalog metode pembayaran — mengikuti Gramedia.com (Syarat & Ketentuan
 # gramedia.com dan panduan Gramedia Digital): Virtual Account (BCA,
-# Mandiri, BRI, BNI, Permata), Kartu Kredit/Debit (Visa/Mastercard),
-# e-wallet (GoPay, OVO, DANA, ShopeePay), dan QRIS (berlaku 30 menit,
+# Mandiri, BRI, BNI, Permata) dan QRIS (berlaku 30 menit,
 # Virtual Account 1 jam). Backend adalah sumber kebenaran tunggal:
 # frontend mengambil katalog ini lewat GET /api/payment-methods, dan
-# POST /api/transactions menolak metode di luar katalog. Nomor rekening,
-# nomor VA, dan nomor e-wallet di bawah ini hanya contoh untuk simulasi
+# POST /api/transactions menolak metode di luar katalog. Nomor rekening
+# dan nomor VA di bawah ini hanya contoh untuk simulasi
 # tugas, bukan nomor asli.
 PAYMENT_METHODS = [
     {
@@ -25,7 +24,7 @@ PAYMENT_METHODS = [
         "group": "QRIS",
         "kind": "qris",
         "brand": "qris",
-        "description": "Scan kode QR dengan GoPay, OVO, DANA, atau m-banking apa pun",
+        "description": "Scan kode QR dengan m-banking apa pun",
         "expiryMinutes": 30,
     },
     {
@@ -102,55 +101,6 @@ PAYMENT_METHODS = [
             "owner": "TokoBuku Digital",
         },
         "expiryMinutes": 60,
-    },
-    {
-        "id": "gopay",
-        "label": "GoPay",
-        "short": "GoPay",
-        "group": "E-Wallet",
-        "kind": "ewallet",
-        "brand": "gopay",
-        "description": "Bayar dengan saldo GoPay",
-        "destination": {"name": "GoPay", "number": "0812-3456-7890"},
-    },
-    {
-        "id": "ovo",
-        "label": "OVO",
-        "short": "OVO",
-        "group": "E-Wallet",
-        "kind": "ewallet",
-        "brand": "ovo",
-        "description": "Bayar dengan saldo OVO",
-        "destination": {"name": "OVO", "number": "0812-3456-7891"},
-    },
-    {
-        "id": "dana",
-        "label": "DANA",
-        "short": "DANA",
-        "group": "E-Wallet",
-        "kind": "ewallet",
-        "brand": "dana",
-        "description": "Bayar dengan saldo DANA",
-        "destination": {"name": "DANA", "number": "0812-3456-7892"},
-    },
-    {
-        "id": "shopeepay",
-        "label": "ShopeePay",
-        "short": "ShopeePay",
-        "group": "E-Wallet",
-        "kind": "ewallet",
-        "brand": "shopeepay",
-        "description": "Bayar dengan saldo ShopeePay",
-        "destination": {"name": "ShopeePay", "number": "0812-3456-7893"},
-    },
-    {
-        "id": "card",
-        "label": "Kartu Kredit / Debit",
-        "short": "Kartu",
-        "group": "Kartu",
-        "kind": "card",
-        "brand": "card",
-        "description": "Visa / Mastercard",
     },
 ]
 
