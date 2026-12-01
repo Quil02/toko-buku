@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pembayaran - TokoBuku Online</title>
+
+    <link rel="stylesheet" href="css/main.css" />
+    <link rel="stylesheet" href="css/checkout.css" />
+    <link rel="stylesheet" href="css/payment.css" />
+  </head>
+
+  <body>
+    <header class="navbar">
+      <div class="container">
+        <a href="index.html" class="navbar-brand"> 📚 <span>TokoBuku</span> </a>
+
+        <nav class="navbar-nav">
+          <a href="index.html" class="nav-link">Katalog</a>
+          <a href="library.html" class="nav-link">Perpustakaan</a>
+          <a href="wishlist.html" class="nav-link">Wishlist</a>
+          <a href="history.html" class="nav-link">Riwayat Pembelian</a>
+        </nav>
+
+        <button id="darkModeToggle" class="btn-dark-toggle" title="Ganti ke Mode Gelap" aria-label="Ganti ke Mode Gelap">🌙</button>
+      <div class="navbar-user" id="authNavContainer">          <a href="login.html" class="btn btn-outline">Masuk</a>
+          <a href="register.html" class="btn btn-primary">Daftar</a>
+        </div>
+      <button class="navbar-hamburger" id="navHamburger" aria-label="Buka menu">
+        <span></span><span></span><span></span>
+      </button>
+      </div>
+    </header>
+    <nav class="navbar-mobile-drawer" id="mobileDrawer" aria-label="Menu Mobile"></nav>
+
+    <main class="payment-main">
+      <div class="container">
+        <h1 class="checkout-title">💳 Pembayaran</h1>
+
+        <div id="paymentAlert" class="checkout-alert hidden"></div>
+
+        <div id="paymentStatus" class="status-banner status-waiting">⏳ Menunggu Pembayaran</div>
+
+        <div class="payment-layout">
+          <!-- Kolom Kiri: Instruksi Bayar -->
+          <div class="payment-col">
+            <div class="form-card">
+              <div class="form-section-title" id="methodTitle">Metode Pembayaran</div>
+
+              <!-- Kotak bayar diisi dinamis sesuai metode (js/pages/payment.js) -->
+              <div id="paymentBox"></div>
+
+              <div class="countdown-wrap">
+                <span>Sisa waktu pembayaran</span>
+                <strong id="countdown">--:--</strong>
+              </div>
+            </div>
+
+            <div class="form-card">
+              <div class="form-section-title">📋 Cara Bayar</div>
+
+              <!-- Langkah-langkah diisi dinamis sesuai metode (js/pages/payment.js) -->
+              <div id="paymentSteps"></div>
+
+              <p class="payment-detail-hint">
+                Pembayaran di aplikasi ini disimulasikan. Tekan
+                <strong>Saya Sudah Bayar</strong> seolah-olah Anda sudah
+                transfer / scan — pesanan baru dicatat setelah itu.
+              </p>
+            </div>
+          </div>
+
+          <!-- Kolom Kanan: Ringkasan Pesanan -->
+          <div class="order-summary">
+            <div class="form-card">
+              <div class="form-section-title">📦 Ringkasan Pesanan</div>
+
+              <div id="orderSummary" class="order-book-info">
+                <!-- Diisi oleh payment.js -->
+              </div>
+
+              <div class="order-total">
+                <span>Total Pembayaran</span>
+                <span class="order-total-price" id="orderTotal">-</span>
+              </div>
+
+              <div id="paymentActions">
+                <button id="btnPaid" class="btn btn-primary btn-pay">
+                  ✅ Saya Sudah Bayar
+                </button>
+                <button id="btnChangeMethod" class="btn btn-outline btn-pay">
+                  ↩️ Ganti Metode Pembayaran
+                </button>
+              </div>
+
+              <div id="expiredBox" class="hidden">
+                <p class="payment-detail-hint">
+                  ⏰ Waktu pembayaran sudah habis. Pesanan ini batal otomatis.
+                </p>
+                <button id="btnNewOrder" class="btn btn-primary btn-pay">
+                  Buat Pesanan Baru
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-bottom">
+        <p>&copy; 2025 TokoBuku Online Modern. Semua hak cipta dilindungi.</p>
+      </div>
+    </footer>
+
+    <script type="module" src="js/pages/payment.js"></script>
+    <script type="module" src="js/utils/darkMode.js"></script>
+</body>
+</html>
