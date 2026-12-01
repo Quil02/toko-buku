@@ -1,1 +1,123 @@
-IiIiRGF0YWJhc2Ugc2NoZW1hIGFuZCBpbml0aWFsaXphdGlvbi4iIiIKaW1wb3J0IHNxbGl0ZTMKCkRCX05BTUUgPSAidG9rb2J1a3UuZGIiCgoKZGVmIGVuc3VyZV9jb2x1bW4oY3Vyc29yLCB0YWJsZTogc3RyLCBjb2x1bW46IHN0ciwgZGVmaW5pdGlvbjogc3RyKSAtPiBOb25lOgogICAgIiIiVGFtYmFoa2FuIGtvbG9tIGtlIHRhYmVsIGxhbWEgdGFucGEgbWVuZ2hhcHVzIGRhdGEuIiIiCiAgICBjdXJzb3IuZXhlY3V0ZShmIlBSQUdNQSB0YWJsZV9pbmZvKHt0YWJsZX0pIikKICAgIGV4aXN0aW5nID0ge3Jvd1sxXSBmb3Igcm93IGluIGN1cnNvci5mZXRjaGFsbCgpfQogICAgaWYgY29sdW1uIG5vdCBpbiBleGlzdGluZzoKICAgICAgICBjdXJzb3IuZXhlY3V0ZShmIkFMVEVSIFRBQkxFIHt0YWJsZX0gQUREIENPTFVNTiB7Y29sdW1ufSB7ZGVmaW5pdGlvbn0iKQoKCmRlZiBpbml0X2RiKCk6CiAgICAiIiJJbml0aWFsaXplIGRhdGFiYXNlIHRhYmxlcyBhbmQgcnVuIG1pZ3JhdGlvbnMuIiIiCiAgICBjb25uID0gc3FsaXRlMy5jb25uZWN0KERCX05BTUUpCiAgICBjdXJzb3IgPSBjb25uLmN1cnNvcigpCiAgICAKICAgICMgVXNlcnMgdGFibGUKICAgIGN1cnNvci5leGVjdXRlKCcnJwogICAgICAgIENSRUFURSBUQUJMRSBJRiBOT1QgRVhJU1RTIHVzZXJzICgKICAgICAgICAgICAgaWQgVEVYVCBQUklNQVJZIEtFWSwKICAgICAgICAgICAgZnVsbE5hbWUgVEVYVCBOT1QgTlVMTCBVTklRVUUsCiAgICAgICAgICAgIGVtYWlsIFRFWFQgTk9UIE5VTEwgVU5JUVVFLAogICAgICAgICAgICBwYXNzd29yZCBURVhUIE5PVCBOVUxMLAogICAgICAgICAgICBjcmVhdGVkQXQgVEVYVCBOT1QgTlVMTAogICAgICAgICkKICAgICcnJykKICAgIAogICAgIyBDYXJ0IHRhYmxlCiAgICBjdXJzb3IuZXhlY3V0ZSgnJycKICAgICAgICBDUkVBVEUgVEFCTEUgSUYgTk9UIEVYSVNUUyBjYXJ0ICgKICAgICAgICAgICAgaWQgSU5URUdFUiBQUklNQVJZIEtFWSBBVVRPSU5DUkVNRU5ULAogICAgICAgICAgICB1c2VyX2lkIFRFWFQgTk9UIE5VTEwsCiAgICAgICAgICAgIGJvb2tfaWQgVEVYVCBOT1QgTlVMTCwKICAgICAgICAgICAgdGl0bGUgVEVYVCBOT1QgTlVMTCwKICAgICAgICAgICAgYXV0aG9ycyBURVhUIE5PVCBOVUxMLAogICAgICAgICAgICBwcmljZSBSRUFMIE5PVCBOVUxMLAogICAgICAgICAgICB0aHVtYm5haWwgVEVYVCwKICAgICAgICAgICAgY2F0ZWdvcnkgVEVYVCwKICAgICAgICAgICAgYWRkZWRBdCBURVhUIE5PVCBOVUxMLAogICAgICAgICAgICBxdWFudGl0eSBJTlRFR0VSIE5PVCBOVUxMIERFRkFVTFQgMSwKICAgICAgICAgICAgRk9SRUlHTiBLRVkgKHVzZXJfaWQpIFJFRkVSRU5DRVMgdXNlcnMoaWQpCiAgICAgICAgKQogICAgJycnKQogICAgCiAgICAjIFdpc2hsaXN0IHRhYmxlCiAgICBjdXJzb3IuZXhlY3V0ZSgnJycKICAgICAgICBDUkVBVEUgVEFCTEUgSUYgTk9UIEVYSVNUUyB3aXNobGlzdCAoCiAgICAgICAgICAgIGlkIElOVEVHRVIgUFJJTUFSWSBLRVkgQVVUT0lOQ1JFTUVOVCwKICAgICAgICAgICAgdXNlcl9pZCBURVhUIE5PVCBOVUxMLAogICAgICAgICAgICBib29rX2lkIFRFWFQgTk9UIE5VTEwsCiAgICAgICAgICAgIHRpdGxlIFRFWFQgTk9UIE5VTEwsCiAgICAgICAgICAgIGF1dGhvcnMgVEVYVCBOT1QgTlVMTCwKICAgICAgICAgICAgcHJpY2UgUkVBTCBOT1QgTlVMTCwKICAgICAgICAgICAgc3RvY2sgSU5URUdFUiBERUZBVUxUIDEwLAogICAgICAgICAgICB0aHVtYm5haWwgVEVYVCwKICAgICAgICAgICAgY2F0ZWdvcnkgVEVYVCwKICAgICAgICAgICAgYWRkZWRBdCBURVhUIE5PVCBOVUxMLAogICAgICAgICAgICBGT1JFSUdOIEtFWSAodXNlcl9pZCkgUkVGRVJFTkNFUyB1c2VycyhpZCkKICAgICAgICApCiAgICAnJycpCiAgICAKICAgICMgVHJhbnNhY3Rpb25zIHRhYmxlCiAgICBjdXJzb3IuZXhlY3V0ZSgnJycKICAgICAgICBDUkVBVEUgVEFCTEUgSUYgTk9UIEVYSVNUUyB0cmFuc2FjdGlvbnMgKAogICAgICAgICAgICBpZCBURVhUIFBSSU1BUlkgS0VZLAogICAgICAgICAgICB1c2VyX2lkIFRFWFQgTk9UIE5VTEwsCiAgICAgICAgICAgIGl0ZW1zIFRFWFQgTk9UIE5VTEwsCiAgICAgICAgICAgIHRvdGFsIFJFQUwgTk9UIE5VTEwsCiAgICAgICAgICAgIHBheW1lbnRNZXRob2QgVEVYVCBOT1QgTlVMTCwKICAgICAgICAgICAgYnV5ZXJOYW1lIFRFWFQsCiAgICAgICAgICAgIGJ1eWVyRW1haWwgVEVYVCwKICAgICAgICAgICAgcGF5bWVudERldGFpbCBURVhULAogICAgICAgICAgICBjcmVhdGVkQXQgVEVYVCBOT1QgTlVMTCwKICAgICAgICAgICAgRk9SRUlHTiBLRVkgKHVzZXJfaWQpIFJFRkVSRU5DRVMgdXNlcnMoaWQpCiAgICAgICAgKQogICAgJycnKQogICAgCiAgICAjIFJhdGluZ3MgdGFibGUg4oCUIHNhdHUgcmF0aW5nIHBlciB1c2VyIHBlciBidWt1IChiaXNhIGRpdWJhaCkuCiAgICAjIGJvb2tfaWQgbWVtYWthaSBpZCBPcGVuIExpYnJhcnkgeWFuZyBzYW1hIHNlcGVydGkgZGkgdHJhbnNha3NpLAogICAgIyBrZXJhbmphbmcsIGRhbiB3aXNobGlzdCAobWlzLiAiT0w0NTgwNFciKS4KICAgIGN1cnNvci5leGVjdXRlKCcnJwogICAgICAgIENSRUFURSBUQUJMRSBJRiBOT1QgRVhJU1RTIHJhdGluZ3MgKAogICAgICAgICAgICBpZCBJTlRFR0VSIFBSSU1BUlkgS0VZIEFVVE9JTkNSRU1FTlQsCiAgICAgICAgICAgIGJvb2tfaWQgVEVYVCBOT1QgTlVMTCwKICAgICAgICAgICAgdXNlcl9pZCBURVhUIE5PVCBOVUxMLAogICAgICAgICAgICByYXRpbmcgSU5URUdFUiBOT1QgTlVMTCwKICAgICAgICAgICAgY29tbWVudCBURVhULAogICAgICAgICAgICBjcmVhdGVkQXQgVEVYVCBOT1QgTlVMTCwKICAgICAgICAgICAgdXBkYXRlZEF0IFRFWFQgTk9UIE5VTEwsCiAgICAgICAgICAgIFVOSVFVRSAoYm9va19pZCwgdXNlcl9pZCksCiAgICAgICAgICAgIEZPUkVJR04gS0VZICh1c2VyX2lkKSBSRUZFUkVOQ0VTIHVzZXJzKGlkKQogICAgICAgICkKICAgICcnJykKCiAgICAjIE1pZ3Jhc2kgdW50dWsgZGF0YWJhc2UgbGFtYQogICAgZW5zdXJlX2NvbHVtbihjdXJzb3IsICJjYXJ0IiwgInF1YW50aXR5IiwgIklOVEVHRVIgTk9UIE5VTEwgREVGQVVMVCAxIikKICAgIGVuc3VyZV9jb2x1bW4oY3Vyc29yLCAidHJhbnNhY3Rpb25zIiwgImJ1eWVyTmFtZSIsICJURVhUIikKICAgIGVuc3VyZV9jb2x1bW4oY3Vyc29yLCAidHJhbnNhY3Rpb25zIiwgImJ1eWVyRW1haWwiLCAiVEVYVCIpCiAgICBlbnN1cmVfY29sdW1uKGN1cnNvciwgInRyYW5zYWN0aW9ucyIsICJwYXltZW50RGV0YWlsIiwgIlRFWFQiKQogICAgZW5zdXJlX2NvbHVtbihjdXJzb3IsICJ1c2VycyIsICJyb2xlIiwgIlRFWFQgTk9UIE5VTEwgREVGQVVMVCAndXNlciciKQogICAgZW5zdXJlX2NvbHVtbihjdXJzb3IsICJ1c2VycyIsICJpc0FjdGl2ZSIsICJJTlRFR0VSIE5PVCBOVUxMIERFRkFVTFQgMSIpCgogICAgIyBCdWt1IGRpZ2l0YWwgaGFueWEgYnV0dWggMSBla3NlbXBsYXIgcGVyIGp1ZHVsLCBqYWRpIHF1YW50aXR5IGxhbWEgZGlyZXNldC4KICAgIGN1cnNvci5leGVjdXRlKCJVUERBVEUgY2FydCBTRVQgcXVhbnRpdHkgPSAxIFdIRVJFIHF1YW50aXR5IElTIE5VTEwgT1IgcXVhbnRpdHkgPD4gMSIpCgogICAgIyBTZWVkIGFkbWluIGFjY291bnQgamlrYSBiZWx1bSBhZGEKICAgIGN1cnNvci5leGVjdXRlKCJTRUxFQ1QgQ09VTlQoKikgRlJPTSB1c2VycyBXSEVSRSByb2xlID0gJ2FkbWluJyIpCiAgICBhZG1pbl9jb3VudCA9IGN1cnNvci5mZXRjaG9uZSgpWzBdCiAgICBpZiBhZG1pbl9jb3VudCA9PSAwOgogICAgICAgIGZyb20gLnVzZXIgaW1wb3J0IGhhc2hfcGFzc3dvcmQsIGdlbmVyYXRlX3VzZXJfaWQKICAgICAgICBmcm9tIHV0aWxzLmhlbHBlcnMgaW1wb3J0IGdldF90aW1lc3RhbXAKICAgICAgICBhZG1pbl9pZCA9IGdlbmVyYXRlX3VzZXJfaWQoKQogICAgICAgIGFkbWluX3Bhc3N3b3JkID0gaGFzaF9wYXNzd29yZCgiYWRtaW4xMjMiKSAgIyBEZWZhdWx0IHBhc3N3b3JkCiAgICAgICAgY3Vyc29yLmV4ZWN1dGUoCiAgICAgICAgICAgICJJTlNFUlQgSU5UTyB1c2VycyAoaWQsIGZ1bGxOYW1lLCBlbWFpbCwgcGFzc3dvcmQsIHJvbGUsIGNyZWF0ZWRBdCkgVkFMVUVTICg/LCA/LCA/LCA/LCA/LCA/KSIsCiAgICAgICAgICAgIChhZG1pbl9pZCwgIkFkbWluIiwgImFkbWluQHRva29idWt1LmNvbSIsIGFkbWluX3Bhc3N3b3JkLCAiYWRtaW4iLCBnZXRfdGltZXN0YW1wKCkpCiAgICAgICAgKQoKICAgIGNvbm4uY29tbWl0KCkKICAgIGNvbm4uY2xvc2UoKQo=
+"""Database schema and initialization."""
+import sqlite3
+
+DB_NAME = "tokobuku.db"
+
+
+def ensure_column(cursor, table: str, column: str, definition: str) -> None:
+    """Tambahkan kolom ke tabel lama tanpa menghapus data."""
+    cursor.execute(f"PRAGMA table_info({table})")
+    existing = {row[1] for row in cursor.fetchall()}
+    if column not in existing:
+        cursor.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
+
+
+def init_db():
+    """Initialize database tables and run migrations."""
+    conn = sqlite3.connect(DB_NAME)
+    cursor = conn.cursor()
+    
+    # Users table
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS users (
+            id TEXT PRIMARY KEY,
+            fullName TEXT NOT NULL UNIQUE,
+            email TEXT NOT NULL UNIQUE,
+            password TEXT NOT NULL,
+            createdAt TEXT NOT NULL
+        )
+    ''')
+    
+    # Cart table
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS cart (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id TEXT NOT NULL,
+            book_id TEXT NOT NULL,
+            title TEXT NOT NULL,
+            authors TEXT NOT NULL,
+            price REAL NOT NULL,
+            thumbnail TEXT,
+            category TEXT,
+            addedAt TEXT NOT NULL,
+            quantity INTEGER NOT NULL DEFAULT 1,
+            FOREIGN KEY (user_id) REFERENCES users(id)
+        )
+    ''')
+    
+    # Wishlist table
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS wishlist (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id TEXT NOT NULL,
+            book_id TEXT NOT NULL,
+            title TEXT NOT NULL,
+            authors TEXT NOT NULL,
+            price REAL NOT NULL,
+            stock INTEGER DEFAULT 10,
+            thumbnail TEXT,
+            category TEXT,
+            addedAt TEXT NOT NULL,
+            FOREIGN KEY (user_id) REFERENCES users(id)
+        )
+    ''')
+    
+    # Transactions table
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS transactions (
+            id TEXT PRIMARY KEY,
+            user_id TEXT NOT NULL,
+            items TEXT NOT NULL,
+            total REAL NOT NULL,
+            paymentMethod TEXT NOT NULL,
+            buyerName TEXT,
+            buyerEmail TEXT,
+            paymentDetail TEXT,
+            createdAt TEXT NOT NULL,
+            FOREIGN KEY (user_id) REFERENCES users(id)
+        )
+    ''')
+    
+    # Ratings table — satu rating per user per buku (bisa diubah).
+    # book_id memakai id Open Library yang sama seperti di transaksi,
+    # keranjang, dan wishlist (mis. "OL45804W").
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS ratings (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            book_id TEXT NOT NULL,
+            user_id TEXT NOT NULL,
+            rating INTEGER NOT NULL,
+            comment TEXT,
+            createdAt TEXT NOT NULL,
+            updatedAt TEXT NOT NULL,
+            UNIQUE (book_id, user_id),
+            FOREIGN KEY (user_id) REFERENCES users(id)
+        )
+    ''')
+
+    # Migrasi untuk database lama
+    ensure_column(cursor, "cart", "quantity", "INTEGER NOT NULL DEFAULT 1")
+    ensure_column(cursor, "transactions", "buyerName", "TEXT")
+    ensure_column(cursor, "transactions", "buyerEmail", "TEXT")
+    ensure_column(cursor, "transactions", "paymentDetail", "TEXT")
+    ensure_column(cursor, "users", "role", "TEXT NOT NULL DEFAULT 'user'")
+    ensure_column(cursor, "users", "isActive", "INTEGER NOT NULL DEFAULT 1")
+
+    # Buku digital hanya butuh 1 eksemplar per judul, jadi quantity lama direset.
+    cursor.execute("UPDATE cart SET quantity = 1 WHERE quantity IS NULL OR quantity <> 1")
+
+    # Seed admin account jika belum ada
+    cursor.execute("SELECT COUNT(*) FROM users WHERE role = 'admin'")
+    admin_count = cursor.fetchone()[0]
+    if admin_count == 0:
+        from .user import hash_password, generate_user_id
+        from utils.helpers import get_timestamp
+        admin_id = generate_user_id()
+        admin_password = hash_password("admin123")  # Default password
+        cursor.execute(
+            "INSERT INTO users (id, fullName, email, password, role, createdAt) VALUES (?, ?, ?, ?, ?, ?)",
+            (admin_id, "Admin", "admin@tokobuku.com", admin_password, "admin", get_timestamp())
+        )
+
+    conn.commit()
+    conn.close()
