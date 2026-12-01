@@ -1,1 +1,16 @@
-IyBDb250cm9sbGVycyBwYWNrYWdlCmZyb20gLmF1dGggaW1wb3J0IHJvdXRlciBhcyBhdXRoX3JvdXRlcgpmcm9tIC5jYXJ0IGltcG9ydCByb3V0ZXIgYXMgY2FydF9yb3V0ZXIKZnJvbSAud2lzaGxpc3QgaW1wb3J0IHJvdXRlciBhcyB3aXNobGlzdF9yb3V0ZXIKZnJvbSAudHJhbnNhY3Rpb24gaW1wb3J0IHJvdXRlciBhcyB0cmFuc2FjdGlvbl9yb3V0ZXIKZnJvbSAucmF0aW5nIGltcG9ydCByb3V0ZXIgYXMgcmF0aW5nX3JvdXRlcgpmcm9tIC5hZG1pbiBpbXBvcnQgcm91dGVyIGFzIGFkbWluX3JvdXRlcgoKX19hbGxfXyA9IFsKICAgICJhdXRoX3JvdXRlciIsCiAgICAiY2FydF9yb3V0ZXIiLAogICAgIndpc2hsaXN0X3JvdXRlciIsCiAgICAidHJhbnNhY3Rpb25fcm91dGVyIiwKICAgICJyYXRpbmdfcm91dGVyIiwKICAgICJhZG1pbl9yb3V0ZXIiLApdCg==
+# Controllers package
+from .auth import router as auth_router
+from .cart import router as cart_router
+from .wishlist import router as wishlist_router
+from .transaction import router as transaction_router
+from .rating import router as rating_router
+from .admin import router as admin_router
+
+__all__ = [
+    "auth_router",
+    "cart_router",
+    "wishlist_router",
+    "transaction_router",
+    "rating_router",
+    "admin_router",
+]
