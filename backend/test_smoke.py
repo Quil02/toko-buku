@@ -270,6 +270,20 @@ def main():
         check("DELETE rating yang sudah tidak ada ditolak 404",
               status == 404, f"status={status}, body={body}")
 
+        # Endpoint batch untuk kartu katalog/keranjang/wishlist.
+        status, body = http(
+            "GET", "/api/books/ratings/averages?ids=OL45804W,OL99999W", token=token)
+        ratings = body.get("ratings") if isinstance(body, dict) else None
+        check("GET averages batch: buku berating + buku tanpa rating",
+              status == 200 and ratings is not None
+              and ratings.get("OL45804W") == {"average": 2.0, "count": 1}
+              and ratings.get("OL99999W") == {"average": 0, "count": 0},
+              f"status={status}, body={body}")
+        status, body = http("GET", "/api/books/ratings/averages", token=token)
+        check("GET averages tanpa ids mengembalikan map kosong",
+              status == 200 and body.get("ratings") == {},
+              f"status={status}, body={body}")
+
         # Wishlist tanpa id harus ditolak 400.
         status, body = http("POST", "/api/wishlist",
                             {"title": "Tanpa ID"}, token=token)
