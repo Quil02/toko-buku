@@ -1,1 +1,95 @@
-aW1wb3J0IHsgQ09ORklHIH0gZnJvbSAnLi4vY29uZmlnLmpzJzsKCmNvbnN0IEFQSV9VUkwgPSBDT05GSUcuQVBJX0JBU0VfVVJMOwoKLyoqCiAqIEdldCBhdXRob3JpemF0aW9uIGhlYWRlciB3aXRoIEpXVCB0b2tlbgogKi8KZnVuY3Rpb24gZ2V0QXV0aEhlYWRlcigpIHsKICBjb25zdCB0b2tlbiA9IGxvY2FsU3RvcmFnZS5nZXRJdGVtKENPTkZJRy5UT0tFTl9LRVkpOwogIHJldHVybiB0b2tlbiA/IHsgJ0F1dGhvcml6YXRpb24nOiBgQmVhcmVyICR7dG9rZW59YCB9IDoge307Cn0KCmNvbnN0IEVNUFRZX1JBVElOR1MgPSB7CiAgYXZlcmFnZTogMCwKICBjb3VudDogMCwKICBkaXN0cmlidXRpb246IHsgMTogMCwgMjogMCwgMzogMCwgNDogMCwgNTogMCB9LAogIG15UmF0aW5nOiBudWxsLAogIHJhdGluZ3M6IFtdLAp9OwoKLyoqCiAqIEFtYmlsIHJhdGluZyArIHJhdGEtcmF0YSArIHNlYmFyYW4gKyBkYWZ0YXIgdWxhc2FuIHVudHVrIHNhdHUgYnVrdS4KICogUHVibGlrICh0YW5wYSBsb2dpbiBwdW4gYmlzYSBiYWNhKTsgZGVuZ2FuIHRva2VuIGlrdXQgbWVuZ2VtYmFsaWthbgogKiBteVJhdGluZywgcmF0aW5nIG1pbGlrIHVzZXIgaXR1IHNlbmRpcmkuCiAqIEBwYXJhbSB7c3RyaW5nfSBib29rSWQKICogQHJldHVybnMge1Byb21pc2U8T2JqZWN0Pn0KICovCmV4cG9ydCBhc3luYyBmdW5jdGlvbiBnZXRCb29rUmF0aW5ncyhib29rSWQpIHsKICB0cnkgewogICAgY29uc3QgcmVzcG9uc2UgPSBhd2FpdCBmZXRjaCgKICAgICAgYCR7QVBJX1VSTH0vYXBpL2Jvb2tzLyR7ZW5jb2RlVVJJQ29tcG9uZW50KGJvb2tJZCl9L3JhdGluZ3NgLAogICAgICB7IGhlYWRlcnM6IHsgLi4uZ2V0QXV0aEhlYWRlcigpIH0gfSwKICAgICk7CiAgICBpZiAoIXJlc3BvbnNlLm9rKSByZXR1cm4geyAuLi5FTVBUWV9SQVRJTkdTIH07CiAgICBjb25zdCBkYXRhID0gYXdhaXQgcmVzcG9uc2UuanNvbigpOwogICAgcmV0dXJuIHsKICAgICAgYXZlcmFnZTogZGF0YS5hdmVyYWdlIHx8IDAsCiAgICAgIGNvdW50OiBkYXRhLmNvdW50IHx8IDAsCiAgICAgIGRpc3RyaWJ1dGlvbjogZGF0YS5kaXN0cmlidXRpb24gfHwgRU1QVFlfUkFUSU5HUy5kaXN0cmlidXRpb24sCiAgICAgIG15UmF0aW5nOiBkYXRhLm15UmF0aW5nIHx8IG51bGwsCiAgICAgIHJhdGluZ3M6IEFycmF5LmlzQXJyYXkoZGF0YS5yYXRpbmdzKSA/IGRhdGEucmF0aW5ncyA6IFtdLAogICAgfTsKICB9IGNhdGNoIChlcnJvcikgewogICAgY29uc29sZS5lcnJvcignR2V0IGJvb2sgcmF0aW5ncyBlcnJvcjonLCBlcnJvcik7CiAgICByZXR1cm4geyAuLi5FTVBUWV9SQVRJTkdTIH07CiAgfQp9CgovKioKICogU2ltcGFuIGF0YXUgdWJhaCByYXRpbmcgKGJpbnRhbmcgMS01ICsga29tZW50YXIgb3BzaW9uYWwpLgogKiBIYW55YSBwZW1iZWxpIGJ1a3UgeWFuZyBiaXNhIG1lbWJlcmkgcmF0aW5nIChkaWNlayBzZXJ2ZXIpLgogKiBAcGFyYW0ge3N0cmluZ30gYm9va0lkCiAqIEBwYXJhbSB7e3JhdGluZzogbnVtYmVyLCBjb21tZW50OiBzdHJpbmd9fSBwYXlsb2FkCiAqIEByZXR1cm5zIHtQcm9taXNlPE9iamVjdD59IHJhdGluZyB0ZXJzaW1wYW4gKyByaW5na2FzYW4gYmFydQogKi8KZXhwb3J0IGFzeW5jIGZ1bmN0aW9uIHN1Ym1pdFJhdGluZyhib29rSWQsIHsgcmF0aW5nLCBjb21tZW50IH0pIHsKICBjb25zdCByZXNwb25zZSA9IGF3YWl0IGZldGNoKAogICAgYCR7QVBJX1VSTH0vYXBpL2Jvb2tzLyR7ZW5jb2RlVVJJQ29tcG9uZW50KGJvb2tJZCl9L3JhdGluZ3NgLAogICAgewogICAgICBtZXRob2Q6ICdQT1NUJywKICAgICAgaGVhZGVyczogewogICAgICAgICdDb250ZW50LVR5cGUnOiAnYXBwbGljYXRpb24vanNvbicsCiAgICAgICAgLi4uZ2V0QXV0aEhlYWRlcigpLAogICAgICB9LAogICAgICBib2R5OiBKU09OLnN0cmluZ2lmeSh7IHJhdGluZywgY29tbWVudDogY29tbWVudCB8fCAnJyB9KSwKICAgIH0sCiAgKTsKCiAgY29uc3QgZGF0YSA9IGF3YWl0IHJlc3BvbnNlLmpzb24oKS5jYXRjaCgoKSA9PiAoe30pKTsKICBpZiAoIXJlc3BvbnNlLm9rKSB7CiAgICB0aHJvdyBuZXcgRXJyb3IoZGF0YS5kZXRhaWwgfHwgJ0dhZ2FsIG1lbnlpbXBhbiByYXRpbmcuJyk7CiAgfQogIHJldHVybiBkYXRhOwp9CgovKioKICogSGFwdXMgcmF0aW5nIG1pbGlrIHNlbmRpcmkgdW50dWsgc2F0dSBidWt1LgogKiBAcGFyYW0ge3N0cmluZ30gYm9va0lkCiAqIEByZXR1cm5zIHtQcm9taXNlPE9iamVjdD59IHJpbmdrYXNhbiBiYXJ1CiAqLwpleHBvcnQgYXN5bmMgZnVuY3Rpb24gZGVsZXRlUmF0aW5nKGJvb2tJZCkgewogIGNvbnN0IHJlc3BvbnNlID0gYXdhaXQgZmV0Y2goCiAgICBgJHtBUElfVVJMfS9hcGkvYm9va3MvJHtlbmNvZGVVUklDb21wb25lbnQoYm9va0lkKX0vcmF0aW5nc2AsCiAgICB7CiAgICAgIG1ldGhvZDogJ0RFTEVURScsCiAgICAgIGhlYWRlcnM6IHsgLi4uZ2V0QXV0aEhlYWRlcigpIH0sCiAgICB9LAogICk7CgogIGNvbnN0IGRhdGEgPSBhd2FpdCByZXNwb25zZS5qc29uKCkuY2F0Y2goKCkgPT4gKHt9KSk7CiAgaWYgKCFyZXNwb25zZS5vaykgewogICAgdGhyb3cgbmV3IEVycm9yKGRhdGEuZGV0YWlsIHx8ICdHYWdhbCBtZW5naGFwdXMgcmF0aW5nLicpOwogIH0KICByZXR1cm4gZGF0YTsKfQo=
+import { CONFIG } from '../config.js';
+
+const API_URL = CONFIG.API_BASE_URL;
+
+/**
+ * Get authorization header with JWT token
+ */
+function getAuthHeader() {
+  const token = localStorage.getItem(CONFIG.TOKEN_KEY);
+  return token ? { 'Authorization': `Bearer ${token}` } : {};
+}
+
+const EMPTY_RATINGS = {
+  average: 0,
+  count: 0,
+  distribution: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
+  myRating: null,
+  ratings: [],
+};
+
+/**
+ * Ambil rating + rata-rata + sebaran + daftar ulasan untuk satu buku.
+ * Publik (tanpa login pun bisa baca); dengan token ikut mengembalikan
+ * myRating, rating milik user itu sendiri.
+ * @param {string} bookId
+ * @returns {Promise<Object>}
+ */
+export async function getBookRatings(bookId) {
+  try {
+    const response = await fetch(
+      `${API_URL}/api/books/${encodeURIComponent(bookId)}/ratings`,
+      { headers: { ...getAuthHeader() } },
+    );
+    if (!response.ok) return { ...EMPTY_RATINGS };
+    const data = await response.json();
+    return {
+      average: data.average || 0,
+      count: data.count || 0,
+      distribution: data.distribution || EMPTY_RATINGS.distribution,
+      myRating: data.myRating || null,
+      ratings: Array.isArray(data.ratings) ? data.ratings : [],
+    };
+  } catch (error) {
+    console.error('Get book ratings error:', error);
+    return { ...EMPTY_RATINGS };
+  }
+}
+
+/**
+ * Simpan atau ubah rating (bintang 1-5 + komentar opsional).
+ * Hanya pembeli buku yang bisa memberi rating (dicek server).
+ * @param {string} bookId
+ * @param {{rating: number, comment: string}} payload
+ * @returns {Promise<Object>} rating tersimpan + ringkasan baru
+ */
+export async function submitRating(bookId, { rating, comment }) {
+  const response = await fetch(
+    `${API_URL}/api/books/${encodeURIComponent(bookId)}/ratings`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...getAuthHeader(),
+      },
+      body: JSON.stringify({ rating, comment: comment || '' }),
+    },
+  );
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.detail || 'Gagal menyimpan rating.');
+  }
+  return data;
+}
+
+/**
+ * Hapus rating milik sendiri untuk satu buku.
+ * @param {string} bookId
+ * @returns {Promise<Object>} ringkasan baru
+ */
+export async function deleteRating(bookId) {
+  const response = await fetch(
+    `${API_URL}/api/books/${encodeURIComponent(bookId)}/ratings`,
+    {
+      method: 'DELETE',
+      headers: { ...getAuthHeader() },
+    },
+  );
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.detail || 'Gagal menghapus rating.');
+  }
+  return data;
+}
