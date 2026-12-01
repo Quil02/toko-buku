@@ -1,1 +1,50 @@
-IiIiRmFzdEFQSSBhcHBsaWNhdGlvbiBlbnRyeSBwb2ludC4iIiIKZnJvbSBmYXN0YXBpIGltcG9ydCBGYXN0QVBJCmZyb20gZmFzdGFwaS5taWRkbGV3YXJlLmNvcnMgaW1wb3J0IENPUlNNaWRkbGV3YXJlCgpmcm9tIG1vZGVscyBpbXBvcnQgaW5pdF9kYgpmcm9tIGNvbnRyb2xsZXJzIGltcG9ydCAoCiAgICBhdXRoX3JvdXRlciwKICAgIGNhcnRfcm91dGVyLAogICAgd2lzaGxpc3Rfcm91dGVyLAogICAgdHJhbnNhY3Rpb25fcm91dGVyLAogICAgcmF0aW5nX3JvdXRlciwKICAgIGFkbWluX3JvdXRlciwKKQoKYXBwID0gRmFzdEFQSSh0aXRsZT0iVG9rbyBCdWt1IEFQSSIsIHZlcnNpb249IjEuMC4wIikKCiMgQ09SUyBDb25maWd1cmF0aW9uCmFwcC5hZGRfbWlkZGxld2FyZSgKICAgIENPUlNNaWRkbGV3YXJlLAogICAgYWxsb3dfb3JpZ2lucz1bIioiXSwKICAgIGFsbG93X2NyZWRlbnRpYWxzPVRydWUsCiAgICBhbGxvd19tZXRob2RzPVsiKiJdLAogICAgYWxsb3dfaGVhZGVycz1bIioiXSwKKQoKIyBJbml0aWFsaXplIGRhdGFiYXNlIG9uIHN0YXJ0dXAKQGFwcC5vbl9ldmVudCgic3RhcnR1cCIpCmRlZiBzdGFydHVwX2V2ZW50KCk6CiAgICBpbml0X2RiKCkKCiMgSW5jbHVkZSByb3V0ZXJzCmFwcC5pbmNsdWRlX3JvdXRlcihhdXRoX3JvdXRlcikKYXBwLmluY2x1ZGVfcm91dGVyKGNhcnRfcm91dGVyKQphcHAuaW5jbHVkZV9yb3V0ZXIod2lzaGxpc3Rfcm91dGVyKQphcHAuaW5jbHVkZV9yb3V0ZXIodHJhbnNhY3Rpb25fcm91dGVyKQphcHAuaW5jbHVkZV9yb3V0ZXIocmF0aW5nX3JvdXRlcikKYXBwLmluY2x1ZGVfcm91dGVyKGFkbWluX3JvdXRlcikKCiMgSGVhbHRoIGNoZWNrIGVuZHBvaW50cwpAYXBwLmdldCgiLyIpCmFzeW5jIGRlZiByb290KCk6CiAgICByZXR1cm4gewogICAgICAgICJtZXNzYWdlIjogIlRva28gQnVrdSBBUEkiLAogICAgICAgICJ2ZXJzaW9uIjogIjEuMC4wIiwKICAgICAgICAic3RhdHVzIjogInJ1bm5pbmciCiAgICB9CgpAYXBwLmdldCgiL2hlYWx0aCIpCmFzeW5jIGRlZiBoZWFsdGhfY2hlY2soKToKICAgIHJldHVybiB7InN0YXR1cyI6ICJoZWFsdGh5In0K
+"""FastAPI application entry point."""
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from models import init_db
+from controllers import (
+    auth_router,
+    cart_router,
+    wishlist_router,
+    transaction_router,
+    rating_router,
+    admin_router,
+)
+
+app = FastAPI(title="Toko Buku API", version="1.0.0")
+
+# CORS Configuration
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Initialize database on startup
+@app.on_event("startup")
+def startup_event():
+    init_db()
+
+# Include routers
+app.include_router(auth_router)
+app.include_router(cart_router)
+app.include_router(wishlist_router)
+app.include_router(transaction_router)
+app.include_router(rating_router)
+app.include_router(admin_router)
+
+# Health check endpoints
+@app.get("/")
+async def root():
+    return {
+        "message": "Toko Buku API",
+        "version": "1.0.0",
+        "status": "running"
+    }
+
+@app.get("/health")
+async def health_check():
+    return {"status": "healthy"}
