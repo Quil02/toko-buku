@@ -10,6 +10,14 @@ let allBooks = [];
 let masterBooks = [];
 let debounceTimer = null;
 
+// Penanda urutan request pencarian — jawaban fetch yang lebih lama
+// dari ketikan terbaru dibuang, supaya hasil lama tidak menimpa
+// hasil baru. lastServerQuery = kata kunci dari fetch server
+// terakhir yang selesai (dipakai untuk membedakan "belum dijawab
+// server" dengan "server sudah menjawab: memang tidak ada").
+let searchSeq = 0;
+let lastServerQuery = null;
+
 try {
   const cached = sessionStorage.getItem('tokobuku_cached_books');
   if (cached) {
@@ -184,6 +192,15 @@ function applyClientFilters() {
   }
 
   if (filtered.length === 0 && searchTerm) {
+    // Tidak ada yang cocok di buku yang sudah dimuat. Kalau server
+    // belum menjawab untuk kata kunci ini, tampilkan skeleton
+    // (loading) — bukan "tidak ditemukan". Hasilnya bisa jadi ada
+    // di server tapi belum sampai; "tidak ditemukan" hanya tampil
+    // kalau server sudah menjawab untuk kata kunci yang sama.
+    if (searchTerm !== lastServerQuery) {
+      renderLoading();
+      return;
+    }
     renderEmpty(`Tidak ada buku yang sesuai dengan pencarian "${searchTerm}". Coba gunakan kata kunci yang berbeda.`);
     return;
   }
@@ -200,12 +217,22 @@ async function loadBooksFromApi() {
   // Saat kategori spesifik dipilih tanpa search → query = nama kategori.
   const query = searchTerm || (checkedCategory ? checkedCategory : '');
 
+  // Tandai request ini; kalau user mengetik lagi sebelum fetch
+  // selesai, request yang lebih baru akan menaikkan searchSeq dan
+  // jawaban request ini dibuang di bawah.
+  const mySeq = ++searchSeq;
+
   if (allBooks.length === 0) {
     renderLoading();
   }
 
   try {
     const books = await fetchBooks({ query, category: checkedCategory, maxResults: 24 });
+    // Abaikan jawaban basi: user sudah mengetik kata kunci baru
+    // (atau ganti kategori) sesudah request ini dikirim.
+    if (mySeq !== searchSeq || searchInput.value.trim() !== searchTerm) return;
+
+    lastServerQuery = searchTerm;
     if (books && books.length > 0) {
       if (!searchTerm && !checkedCategory) {
         masterBooks = books;
@@ -222,6 +249,15 @@ async function loadBooksFromApi() {
     }
     applyClientFilters();
   } catch (error) {
+    // Sama: jawaban error dari request basi tidak boleh menimpa
+    // hasil request yang lebih baru.
+    if (mySeq !== searchSeq || searchInput.value.trim() !== searchTerm) return;
+
+    // Server gagal menjawab untuk kata kunci ini — jangan biarkan
+    // skeleton menggantung: tandai sudah dijawab supaya filter lokal
+    // boleh menampilkan "tidak ditemukan" kalau memang tidak ada
+    // yang cocok di cache.
+    lastServerQuery = searchTerm;
     if (allBooks.length > 0 || masterBooks.length > 0) {
       if (allBooks.length === 0) allBooks = [...masterBooks];
       applyClientFilters();
