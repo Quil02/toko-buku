@@ -120,13 +120,19 @@ function renderBooks(books) {
     return;
   }
 
+  // Label kategori kartu: kalau ada kategori yang dipilih, tampilkan
+  // kategori itu — buku-buku ini memang diambil untuk kategori
+  // tersebut. (Data Open Library search tidak membawa subject, jadi
+  // book.categories[0] selalu jatuh ke 'Umum'.)
+  const activeCategory = document.querySelector('input[name="category"]:checked')?.value || '';
+
   booksGrid.innerHTML = books.map(book => `
     <article class="book-card" style="animation: fadeInUp 0.3s ease both;">
       <div class="book-card-cover-wrap">
         <img src="${book.thumbnail}" alt="${book.title}" class="book-card-cover" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400&auto=format&fit=crop&q=80'">
       </div>
       <div class="book-card-body">
-        <span class="book-card-category">${book.categories[0] || 'Umum'}</span>
+        <span class="book-card-category">${activeCategory || book.categories[0] || 'Umum'}</span>
         <h3 class="book-card-title" title="${book.title}">${book.title}</h3>
         <p class="book-card-author">${book.authors.join(', ')}</p>
         <div class="book-card-rating" data-rating-for="${book.id}"></div>
@@ -286,6 +292,15 @@ searchInput.addEventListener('input', () => {
 });
 
 categoryFilterGroup?.addEventListener('change', () => {
+  // Pindah kategori = daftar baru: kosongkan pencarian supaya yang
+  // tampil murni buku kategori itu (kalau tidak, kata kunci lama
+  // yang menang dan hasilnya bukan kategori yang ditekan), batalkan
+  // debounce pencarian yang masih menunggu, lalu tampilkan skeleton
+  // selagi fetch jalan — jangan biarkan buku kategori lama diam
+  // di layar seolah-olah itu hasilnya.
+  searchInput.value = '';
+  clearTimeout(debounceTimer);
+  renderLoading();
   loadBooksFromApi();
 });
 
@@ -305,6 +320,7 @@ resetFilterBtn?.addEventListener('click', () => {
   const defaultRadio = document.querySelector('input[name="category"][value=""]');
   if (defaultRadio) defaultRadio.checked = true;
   try { sessionStorage.removeItem('tokobuku_active_category'); } catch (e) {}
+  renderLoading();
   loadBooksFromApi();
 });
 
