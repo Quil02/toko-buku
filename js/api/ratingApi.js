@@ -93,3 +93,58 @@ export async function deleteRating(bookId) {
   }
   return data;
 }
+
+/**
+ * Rata-rata + jumlah rating untuk banyak buku sekaligus.
+ * Dipakai kartu katalog, keranjang, dan wishlist supaya cukup satu
+ * request untuk semua buku yang tampil.
+ * @param {Array<string>} bookIds
+ * @returns {Promise<Object>} { bookId: { average, count } }
+ */
+export async function getBooksRatingsAverages(bookIds) {
+  const ids = [...new Set((bookIds || []).map(String).filter(Boolean))];
+  if (ids.length === 0) return {};
+  try {
+    const response = await fetch(
+      `${API_URL}/api/books/ratings/averages?ids=${encodeURIComponent(ids.join(','))}`,
+    );
+    if (!response.ok) return {};
+    const data = await response.json();
+    return data.ratings || {};
+  } catch (error) {
+    console.error('Get books ratings averages error:', error);
+    return {};
+  }
+}
+
+/**
+ * HTML sebaris untuk rating di kartu buku (katalog, keranjang, wishlist).
+ * @param {number} average
+ * @param {number} count
+ * @returns {string}
+ */
+export function cardRatingHtml(average, count) {
+  if (!count) return '<span class="card-rating-empty">Belum ada penilaian</span>';
+  const filled = Math.max(0, Math.min(5, Math.round(average || 0)));
+  const stars = '★'.repeat(filled) + '☆'.repeat(5 - filled);
+  const avg = Number(average).toFixed(1).replace('.', ',');
+  return `<span class="card-rating-stars">${stars}</span> <span class="card-rating-value">${avg} (${count})</span>`;
+}
+
+/**
+ * Isi semua elemen [data-rating-for] di dalam container dengan rating
+ * dari satu panggilan batch. Elemen yang bukunya tidak ada di jawaban
+ * dibiarkan kosong (mis. backend tidak menjawab).
+ * @param {Element|Document} container
+ * @returns {Promise<void>}
+ */
+export async function fillCardRatings(container) {
+  const scope = container || document;
+  const els = [...scope.querySelectorAll('[data-rating-for]')];
+  if (els.length === 0) return;
+  const map = await getBooksRatingsAverages(els.map((el) => el.dataset.ratingFor));
+  els.forEach((el) => {
+    const r = map[el.dataset.ratingFor];
+    if (r) el.innerHTML = cardRatingHtml(r.average || 0, r.count || 0);
+  });
+}
