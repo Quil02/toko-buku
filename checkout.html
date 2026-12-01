@@ -65,25 +65,13 @@
               <div class="payment-methods" id="paymentMethods">
                 <p class="payment-loading">Memuat metode pembayaran…</p>
               </div>
-            </div>
-
-            <!-- Instruksi Pembayaran (muncul sesuai metode dipilih) -->
-            <div class="form-card" id="paymentDetailCard" style="display:none;">
-              <div class="form-section-title" id="paymentDetailTitle">📋 Instruksi Pembayaran</div>
-
-              <!-- Instruksi diisi dinamis sesuai metode dipilih (js/pages/checkout.js) -->
-              <div id="paymentDetailBody"></div>
-
-              <div class="form-group">
-                <label for="paymentAmount">Jumlah yang Harus Dibayar</label>
-                <input type="text" id="paymentAmount" readonly />
-              </div>
 
               <p class="payment-detail-hint">
-                Pembayaran di aplikasi ini disimulasikan. Setelah menekan
-                <strong>Bayar Sekarang</strong>, pesanan dicatat dan akses buku langsung aktif di Riwayat Pembelian.
+                Pembayaran di aplikasi ini disimulasikan. Setelah memilih
+                metode, instruksi bayar tampil di halaman berikutnya.
               </p>
             </div>
+
           </div>
 
           <!-- Kolom Kanan: Ringkasan Pesanan -->
@@ -106,50 +94,13 @@
               </div>
 
               <button id="btnPay" class="btn btn-primary btn-pay">
-                🔒 Bayar Sekarang
+                Lanjut ke Pembayaran →
               </button>
             </div>
           </div>
         </div>
       </div>
     </main>
-
-    <!-- Modal Sukses -->
-    <div id="successModal" class="modal-overlay hidden">
-      <div class="modal-box">
-        <div class="modal-icon">✅</div>
-        <div class="modal-title">Pembayaran Berhasil!</div>
-        <p class="modal-desc">Terima kasih! Buku digital Anda sudah aktif dan bisa dibaca dari halaman Riwayat Pembelian.</p>
-
-        <div class="modal-detail">
-          <div class="modal-detail-row">
-            <span>ID Pesanan</span>
-            <strong id="modalOrderId">-</strong>
-          </div>
-          <div class="modal-detail-row">
-            <span>Judul Buku</span>
-            <strong id="modalBookTitle" style="max-width:180px; text-align:right; word-break:break-word;">-</strong>
-          </div>
-          <div class="modal-detail-row" id="modalQtyRow" style="display:none;">
-            <span>Jumlah Judul</span>
-            <strong id="modalQty">-</strong>
-          </div>
-          <div class="modal-detail-row">
-            <span>Metode Bayar</span>
-            <strong id="modalPaymentMethod">-</strong>
-          </div>
-          <div class="modal-detail-row">
-            <span>Total</span>
-            <strong id="modalTotal">-</strong>
-          </div>
-        </div>
-
-        <div class="modal-actions">
-          <a href="history.html" class="btn btn-primary">📜 Lihat Riwayat</a>
-          <a href="index.html" class="btn btn-outline">🛍️ Belanja Lagi</a>
-        </div>
-      </div>
-    </div>
 
     <footer class="footer">
       <div class="container footer-bottom">
