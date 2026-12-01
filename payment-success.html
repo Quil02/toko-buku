@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pembayaran Berhasil - TokoBuku Online</title>
+
+    <link rel="stylesheet" href="css/main.css" />
+    <link rel="stylesheet" href="css/checkout.css" />
+    <link rel="stylesheet" href="css/payment.css" />
+  </head>
+
+  <body>
+    <header class="navbar">
+      <div class="container">
+        <a href="index.html" class="navbar-brand"> 📚 <span>TokoBuku</span> </a>
+
+        <nav class="navbar-nav">
+          <a href="index.html" class="nav-link">Katalog</a>
+          <a href="library.html" class="nav-link">Perpustakaan</a>
+          <a href="wishlist.html" class="nav-link">Wishlist</a>
+          <a href="history.html" class="nav-link">Riwayat Pembelian</a>
+        </nav>
+
+        <button id="darkModeToggle" class="btn-dark-toggle" title="Ganti ke Mode Gelap" aria-label="Ganti ke Mode Gelap">🌙</button>
+      <div class="navbar-user" id="authNavContainer">          <a href="login.html" class="btn btn-outline">Masuk</a>
+          <a href="register.html" class="btn btn-primary">Daftar</a>
+        </div>
+      <button class="navbar-hamburger" id="navHamburger" aria-label="Buka menu">
+        <span></span><span></span><span></span>
+      </button>
+      </div>
+    </header>
+    <nav class="navbar-mobile-drawer" id="mobileDrawer" aria-label="Menu Mobile"></nav>
+
+    <main class="payment-main">
+      <div class="container">
+        <div class="success-card form-card">
+          <div class="success-icon">✅</div>
+          <h1 class="success-title">Pembayaran Berhasil!</h1>
+          <p class="success-desc">Terima kasih! Buku digital Anda sudah aktif dan bisa dibaca dari halaman Perpustakaan.</p>
+
+          <!-- Detail diisi oleh paymentSuccess.js -->
+          <div id="successDetail" class="modal-detail"></div>
+
+          <div class="modal-actions">
+            <a href="library.html" class="btn btn-primary">📚 Buka Perpustakaan</a>
+            <a href="history.html" class="btn btn-outline">📜 Lihat Riwayat</a>
+            <a href="index.html" class="btn btn-outline">🛍️ Belanja Lagi</a>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-bottom">
+        <p>&copy; 2025 TokoBuku Online Modern. Semua hak cipta dilindungi.</p>
+      </div>
+    </footer>
+
+    <script type="module" src="js/pages/paymentSuccess.js"></script>
+    <script type="module" src="js/utils/darkMode.js"></script>
+</body>
+</html>

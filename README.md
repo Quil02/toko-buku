@@ -97,6 +97,8 @@ js/
 │   ├── catalog.js                 # Event handlers + render katalog
 │   ├── cart.js                    # Event handlers + render keranjang
 │   ├── checkout.js                # Form submit + render checkout
+│   ├── payment.js                 # Instruksi bayar + hitung mundur
+│   ├── paymentSuccess.js          # Render halaman sukses
 │   ├── library.js                 # Render perpustakaan
 │   ├── wishlist.js                # Event handlers + render wishlist
 │   ├── history.js                 # Render riwayat transaksi
@@ -159,6 +161,7 @@ toko-buku-mvc/
 │   │   └── adminApi.js
 │   ├── pages/                      # 🎮 CONTROLLER + 🖼️ VIEW (hybrid)
 │   │   ├── catalog.js, cart.js, checkout.js, library.js, wishlist.js
+│   │   ├── payment.js, paymentSuccess.js
 │   │   ├── history.js, bookDetail.js, login.js, register.js
 │   │   └── admin.js
 │   └── utils/                      # 🛠️ Helper Functions
@@ -167,11 +170,13 @@ toko-buku-mvc/
 ├── css/                            # 🎨 VIEW: Styling
 │   ├── main.css                   # Base styles, variables, dark mode
 │   ├── auth.css, catalog.css, cart.css, checkout.css, detail.css
+│   ├── payment.css
 │   ├── library.css, wishlist.css, admin.css
 │
 ├── *.html                          # 🖼️ VIEW: Kerangka HTML statis
 │   ├── index.html                 # Katalog (home)
 │   ├── book-detail.html, cart.html, checkout.html
+│   ├── payment.html, payment-success.html
 │   ├── library.html, wishlist.html, history.html
 │   ├── login.html, register.html
 │   └── admin.html                 # Dashboard admin
@@ -387,7 +392,7 @@ Authorization: Bearer <token>
 
 | Method | Endpoint | Keterangan |
 |--------|----------|------------|
-| `GET` | `/api/payment-methods` | Katalog metode pembayaran (QRIS, Virtual Account, E-Wallet, Kartu) |
+| `GET` | `/api/payment-methods` | Katalog metode pembayaran (QRIS, Virtual Account) |
 | `POST` | `/api/transactions` | Buat transaksi baru |
 | `GET` | `/api/transactions` | Riwayat transaksi |
 | `GET` | `/api/transactions/check/{book_id}` | Cek buku sudah dibeli |

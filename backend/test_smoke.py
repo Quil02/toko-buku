@@ -132,13 +132,12 @@ def main():
         if not token:
             return 1
 
-        # Katalog metode pembayaran (Gramedia: QRIS, VA, e-wallet, kartu).
+        # Katalog metode pembayaran (Gramedia: QRIS, VA).
         status, methods = http("GET", "/api/payment-methods")
         ids = [m.get("id") for m in methods] if isinstance(methods, list) else []
         check("GET /api/payment-methods mengembalikan katalog",
-              status == 200 and all(x in ids for x in
-                  ["qris", "va_bca", "va_mandiri", "va_bri", "va_bni", "va_permata",
-                   "gopay", "ovo", "dana", "shopeepay", "card"]),
+              status == 200 and set(ids) == {
+                  "qris", "va_bca", "va_mandiri", "va_bri", "va_bni", "va_permata"},
               f"status={status}, ids={ids}")
 
         # Metode di luar katalog harus ditolak 400.
@@ -157,6 +156,15 @@ def main():
             "buyer": {"name": "Smoke Test", "email": email},
         }, token=token)
         check("POST /api/transactions id lama 'bca' ditolak 400",
+              status == 400, f"status={status}, body={body}")
+
+        # Metode yang sudah dihapus (e-wallet) juga harus ditolak 400.
+        status, body = http("POST", "/api/transactions", {
+            "items": [{"id": "OL45804W", "title": "Buku Uji", "authors": ["Penulis Uji"]}],
+            "paymentMethod": "gopay",
+            "buyer": {"name": "Smoke Test", "email": email},
+        }, token=token)
+        check("POST /api/transactions metode e-wallet yang dihapus ditolak 400",
               status == 400, f"status={status}, body={body}")
 
         # Transaksi QRIS berhasil dan menyimpan metodenya.

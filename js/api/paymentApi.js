@@ -17,9 +17,8 @@ function getAuthHeader() {
  * tetap bisa menampilkan pilihan. Sumber kebenaran tetap backend: server
  * menolak metode di luar katalog saat checkout disimpan.
  *
- * Mengikuti Gramedia.com: QRIS, Virtual Account (BCA, Mandiri, BRI, BNI,
- * Permata), Kartu Kredit/Debit (Visa/Mastercard), dan E-Wallet (GoPay,
- * OVO, DANA, ShopeePay).
+ * Mengikuti Gramedia.com: QRIS dan Virtual Account (BCA, Mandiri, BRI,
+ * BNI, Permata).
  */
 export const PAYMENT_METHODS_FALLBACK = [
   {
@@ -29,7 +28,7 @@ export const PAYMENT_METHODS_FALLBACK = [
     group: 'QRIS',
     kind: 'qris',
     brand: 'qris',
-    description: 'Scan kode QR dengan GoPay, OVO, DANA, atau m-banking apa pun',
+    description: 'Scan kode QR dengan m-banking apa pun',
     expiryMinutes: 30,
   },
   {
@@ -87,64 +86,21 @@ export const PAYMENT_METHODS_FALLBACK = [
     destination: { name: 'Permata Virtual Account', number: '0001234567890', owner: 'TokoBuku Digital' },
     expiryMinutes: 60,
   },
-  {
-    id: 'gopay',
-    label: 'GoPay',
-    short: 'GoPay',
-    group: 'E-Wallet',
-    kind: 'ewallet',
-    brand: 'gopay',
-    description: 'Bayar dengan saldo GoPay',
-    destination: { name: 'GoPay', number: '0812-3456-7890' },
-  },
-  {
-    id: 'ovo',
-    label: 'OVO',
-    short: 'OVO',
-    group: 'E-Wallet',
-    kind: 'ewallet',
-    brand: 'ovo',
-    description: 'Bayar dengan saldo OVO',
-    destination: { name: 'OVO', number: '0812-3456-7891' },
-  },
-  {
-    id: 'dana',
-    label: 'DANA',
-    short: 'DANA',
-    group: 'E-Wallet',
-    kind: 'ewallet',
-    brand: 'dana',
-    description: 'Bayar dengan saldo DANA',
-    destination: { name: 'DANA', number: '0812-3456-7892' },
-  },
-  {
-    id: 'shopeepay',
-    label: 'ShopeePay',
-    short: 'ShopeePay',
-    group: 'E-Wallet',
-    kind: 'ewallet',
-    brand: 'shopeepay',
-    description: 'Bayar dengan saldo ShopeePay',
-    destination: { name: 'ShopeePay', number: '0812-3456-7893' },
-  },
-  {
-    id: 'card',
-    label: 'Kartu Kredit / Debit',
-    short: 'Kartu',
-    group: 'Kartu',
-    kind: 'card',
-    brand: 'card',
-    description: 'Visa / Mastercard',
-  },
 ];
 
 /**
- * Label untuk ID metode lama (sebelum jadi Virtual Account), supaya
- * riwayat pembelian lama tetap tampil dengan nama yang benar.
+ * Label untuk ID metode lama (sebelum jadi Virtual Account) dan metode
+ * yang sudah tidak ditawarkan lagi (e-wallet dan kartu), supaya riwayat
+ * pembelian lama tetap tampil dengan nama yang benar.
  */
 export const LEGACY_METHOD_LABELS = {
   bca: 'Transfer Bank BCA',
   mandiri: 'Transfer Bank Mandiri',
+  gopay: 'GoPay',
+  ovo: 'OVO',
+  dana: 'DANA',
+  shopeepay: 'ShopeePay',
+  card: 'Kartu Kredit / Debit',
 };
 
 /**
@@ -230,6 +186,27 @@ export function generatePaymentId() {
 }
 
 /**
+ * Nomor Virtual Account unik per pesanan (simulasi).
+ * Nomor dasar dari katalog diganti 6 digit terakhirnya dengan angka
+ * turunan dari ID pesanan, jadi tiap pesanan punya nomor VA sendiri
+ * seperti di toko sungguhan.
+ * @param {Object} method metode dari katalog (punya destination.number)
+ * @param {string} orderId ID pesanan
+ * @returns {string} nomor VA khusus pesanan ini
+ */
+export function generateVirtualAccountNumber(method, orderId) {
+  const base = String(method?.destination?.number || "").replace(/\D/g, "");
+  if (!base) return "";
+  let hash = 0;
+  for (const ch of String(orderId || "")) {
+    hash = ((hash * 31) + ch.charCodeAt(0)) >>> 0;
+  }
+  const suffix = String(hash % 1000000).padStart(6, "0");
+  if (base.length <= 6) return suffix;
+  return base.slice(0, -6) + suffix;
+}
+
+/**
  * Save payment transaction to backend
  * @param {Object} transaction
  * @returns {Promise<Object>} transaksi yang tersimpan
@@ -247,6 +224,7 @@ export async function savePayment(transaction) {
         paymentMethod: transaction.paymentMethod,
         buyer: transaction.buyer,
         fromCart: Boolean(transaction.fromCart),
+        paymentDetail: transaction.paymentDetail || null,
       }),
     });
 
