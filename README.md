@@ -387,7 +387,7 @@ Authorization: Bearer <token>
 
 | Method | Endpoint | Keterangan |
 |--------|----------|------------|
-| `GET` | `/api/payment-methods` | Katalog metode pembayaran (QRIS, Virtual Account, E-Wallet, Kartu) |
+| `GET` | `/api/payment-methods` | Katalog metode pembayaran (QRIS, Virtual Account) |
 | `POST` | `/api/transactions` | Buat transaksi baru |
 | `GET` | `/api/transactions` | Riwayat transaksi |
 | `GET` | `/api/transactions/check/{book_id}` | Cek buku sudah dibeli |
