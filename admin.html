@@ -127,6 +127,7 @@
           <div class="admin-tabs">
             <button class="tab-btn active" data-tab="transactions">🧾 Semua Transaksi</button>
             <button class="tab-btn" data-tab="users">👤 Kelola Pengguna</button>
+            <button class="tab-btn" data-tab="books">📚 Kelola Buku</button>
           </div>
 
           <!-- Transactions tab -->
@@ -184,6 +185,38 @@
             </div>
           </section>
 
+          <!-- Books tab -->
+          <section id="booksTab" class="admin-section tab-content" style="display: none; border-top-left-radius: 0; border-top-right-radius: 0;">
+            <div class="section-header">
+              <h2>📚 Kelola Buku</h2>
+              <div class="filter-controls">
+                <input type="text" id="searchBook" class="search-input" placeholder="Cari buku yang dikelola…" />
+                <button class="btn btn-primary btn-sm" id="btnAddLocalBook">➕ Tambah Buku Sendiri</button>
+              </div>
+            </div>
+            <!-- Cari buku Open Library untuk dikelola (override / sembunyikan) -->
+            <div class="ol-search-box">
+              <input type="text" id="searchOlBook" class="search-input" placeholder="Cari buku di Open Library untuk dikelola (judul / penulis)…" />
+              <div id="olSearchResults"></div>
+            </div>
+            <div class="table-responsive">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Buku</th>
+                    <th>Kategori</th>
+                    <th style="text-align: right;">Harga</th>
+                    <th style="text-align: center;">Status</th>
+                    <th style="text-align: center;">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="booksTable">
+                  <tr><td colspan="5" class="table-empty">Memuat data…</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
         </div><!-- /adminContent -->
       </div>
     </main>
@@ -197,6 +230,82 @@
         </div>
         <div class="modal-body" id="transactionDetail">
           <!-- Diisi oleh admin.js -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal form buku -->
+    <div id="bookModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="bookModalTitle">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 id="bookModalTitle">📚 Kelola Buku</h2>
+          <button class="modal-close" id="bookModalClose" aria-label="Tutup">&times;</button>
+        </div>
+        <div class="modal-body">
+          <form id="bookForm">
+            <input type="hidden" id="bookFormId" />
+            <input type="hidden" id="bookFormIsLocal" value="0" />
+            <p class="form-hint" id="bookFormHint"></p>
+            <div class="form-grid">
+              <div class="form-group form-group-wide">
+                <label class="form-label" for="bookTitle">Judul *</label>
+                <input class="form-input" id="bookTitle" type="text" maxlength="300" />
+              </div>
+              <div class="form-group form-group-wide">
+                <label class="form-label" for="bookAuthors">Penulis</label>
+                <input class="form-input" id="bookAuthors" type="text" placeholder="Pisahkan dengan koma" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="bookPublisher">Penerbit</label>
+                <input class="form-input" id="bookPublisher" type="text" maxlength="200" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="bookPublishedDate">Tahun Terbit</label>
+                <input class="form-input" id="bookPublishedDate" type="text" maxlength="20" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="bookCategory">Kategori</label>
+                <select class="form-input" id="bookCategory">
+                  <option value="">(pakai nilai Open Library)</option>
+                  <option>Computers</option>
+                  <option>Fiction</option>
+                  <option>Business</option>
+                  <option>Science</option>
+                  <option>History</option>
+                  <option>Umum</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="bookPrice">Harga (Rp) *</label>
+                <input class="form-input" id="bookPrice" type="number" min="0" max="10000000" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="bookLanguage">Bahasa</label>
+                <input class="form-input" id="bookLanguage" type="text" maxlength="50" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="bookPageCount">Jumlah Halaman</label>
+                <input class="form-input" id="bookPageCount" type="number" min="0" max="100000" />
+              </div>
+              <div class="form-group form-group-wide">
+                <label class="form-label" for="bookThumbnail">URL Cover</label>
+                <input class="form-input" id="bookThumbnail" type="url" maxlength="500" placeholder="https://…" />
+              </div>
+              <div class="form-group form-group-wide">
+                <label class="form-label" for="bookDescription">Deskripsi</label>
+                <textarea class="form-input" id="bookDescription" rows="4" maxlength="5000"></textarea>
+              </div>
+              <div class="form-group form-group-wide">
+                <label class="form-check"><input type="checkbox" id="bookHidden" /> Sembunyikan buku ini dari katalog</label>
+              </div>
+            </div>
+            <p class="form-error" id="bookFormError" style="display: none;"></p>
+            <div class="form-actions">
+              <button type="button" class="btn btn-danger btn-sm" id="btnDeleteManagedBook" style="display: none;">Hapus Kelola</button>
+              <button type="button" class="btn btn-outline" id="bookFormCancel">Batal</button>
+              <button type="submit" class="btn btn-primary" id="btnSaveBook">Simpan</button>
+            </div>
+          </form>
         </div>
       </div>
     </div>

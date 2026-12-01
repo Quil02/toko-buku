@@ -1,5 +1,5 @@
 import { initMobileNav } from '../utils/mobileNav.js';
-import { fetchBooks } from '../api/bookApi.js';
+import { fetchBooks, getManagedBooks, applyManagedBooks } from '../api/bookApi.js';
 import { fillCardRatings } from '../api/ratingApi.js';
 import { getUser, isAuthenticated, isGuest, clearAuth, redirectIfAdmin } from '../utils/authStorage.js';
 
@@ -246,20 +246,26 @@ async function loadBooksFromApi() {
   }
 
   try {
-    const books = await fetchBooks({ query, category: checkedCategory, maxResults: 24 });
+    const [books, managed] = await Promise.all([
+      fetchBooks({ query, category: checkedCategory, maxResults: 24 }),
+      getManagedBooks(),
+    ]);
     // Abaikan jawaban basi: user sudah mengetik kata kunci baru
     // (atau ganti kategori) sesudah request ini dikirim.
     if (mySeq !== searchSeq || searchInput.value.trim() !== searchTerm) return;
 
     lastServerQuery = searchTerm;
-    if (books && books.length > 0) {
+    // Terapkan kelola admin: buang buku yang disembunyikan, timpa
+    // field yang di-override, tambahkan buku lokal.
+    const mergedBooks = applyManagedBooks(books, managed, { query: searchTerm, category: checkedCategory });
+    if (mergedBooks.length > 0) {
       if (!searchTerm && !checkedCategory) {
-        masterBooks = books;
+        masterBooks = mergedBooks;
       } else {
-        const newIds = new Set(books.map(b => b.id));
-        masterBooks = [...books, ...masterBooks.filter(b => !newIds.has(b.id))];
+        const newIds = new Set(mergedBooks.map(b => b.id));
+        masterBooks = [...mergedBooks, ...masterBooks.filter(b => !newIds.has(b.id))];
       }
-      allBooks = books;
+      allBooks = mergedBooks;
       try { sessionStorage.setItem('tokobuku_cached_books', JSON.stringify(masterBooks)); } catch (e) {}
     } else if (checkedCategory && !searchTerm) {
       // Kategori dipilih (tanpa kata kunci) tapi server tidak

@@ -1,6 +1,7 @@
 import { getUser, isAuthenticated, isGuest, clearAuth } from '../utils/authStorage.js';
 import { initMobileNav } from '../utils/mobileNav.js';
-import { getAdminStats, getAllTransactions, getAllUsers, banUser, unbanUser } from '../api/adminApi.js';
+import { getAdminStats, getAllTransactions, getAllUsers, banUser, unbanUser, getAdminBooks, createAdminBook, updateAdminBook, deleteAdminBook } from '../api/adminApi.js';
+import { fetchBooks, fetchBookById } from '../api/bookApi.js';
 
 // ----------------------------------------------------------------
 // Helpers
@@ -356,6 +357,377 @@ function renderFilteredUsers() {
 document.getElementById('searchUser')?.addEventListener('input', renderFilteredUsers);
 
 // ----------------------------------------------------------------
+// Kelola buku (admin)
+// - Buku Open Library: override field (judul/harga/dll) atau
+//   sembunyikan. Field yang kosong memakai nilai Open Library.
+// - Buku lokal: tersimpan penuh di database toko.
+// Judul Open Library diambil terpisah (enrichment) karena tabel
+// admin_books hanya menyimpan field yang di-override.
+// ----------------------------------------------------------------
+let allBooksData = [];
+let olSearchResults = [];
+let olSearchTimer = null;
+let editingBookId = null;
+let editingIsLocal = false;
+let editingManaged = null; // baris kelola yang sedang diedit (null = baru)
+
+async function loadBooks() {
+    const tbody = document.getElementById('booksTable');
+    try {
+        allBooksData = await getAdminBooks();
+        renderFilteredBooks();
+        enrichManagedBooks();
+    } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="5" class="table-empty" style="color:var(--error,#dc2626);">Gagal memuat buku: ${escapeHtml(err.message)}</td></tr>`;
+    }
+}
+
+// Ambil judul/penulis Open Library untuk baris yang tidak menyimpan
+// judul sendiri (override harga saja, atau sembunyi saja).
+async function enrichManagedBooks() {
+    let changed = false;
+    for (const book of allBooksData) {
+        if (book.is_local || book._ol) continue;
+        try {
+            book._ol = await fetchBookById(book.book_id);
+            changed = true;
+        } catch {
+            // Biarkan baris tampil dengan book_id saja.
+        }
+    }
+    if (changed) renderFilteredBooks();
+}
+
+function renderFilteredBooks() {
+    const q = (document.getElementById('searchBook')?.value || '').toLowerCase().trim();
+    if (!q) {
+        renderBooks(allBooksData);
+        return;
+    }
+    renderBooks(allBooksData.filter(b =>
+        (b.title || b._ol?.title || '').toLowerCase().includes(q) ||
+        (b.book_id || '').toLowerCase().includes(q) ||
+        ((b.authors || b._ol?.authors || []).join(' ') || '').toLowerCase().includes(q)
+    ));
+}
+
+function renderBooks(list) {
+    const tbody = document.getElementById('booksTable');
+
+    if (!list || list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="table-empty">Belum ada buku yang dikelola. Cari buku di Open Library di atas, atau tambah buku sendiri.</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = list.map(b => {
+        const title = b.title || b._ol?.title || b.book_id;
+        const authors = (b.authors || b._ol?.authors || []).join(', ') || '-';
+        const category = b.category || b._ol?.category || '-';
+        const price = b.price != null
+            ? formatRupiah(b.price)
+            : (b._ol?.price != null ? formatRupiah(b._ol.price) : '-');
+        const status = b.is_hidden
+            ? '<span class="status-badge status-banned">🚫 Disembunyikan</span>'
+            : b.is_local
+                ? '<span class="status-badge status-active">📚 Lokal</span>'
+                : '<span class="status-badge">✏️ Override</span>';
+        const thumb = b.thumbnail || b._ol?.thumbnail;
+        const thumbHtml = thumb
+            ? `<img src="${escapeHtml(thumb)}" alt="" class="book-thumb" onerror="this.style.display='none'">`
+            : '';
+        const bookId = escapeHtml(b.book_id);
+
+        return `
+            <tr>
+                <td>
+                    <div class="book-cell">
+                        ${thumbHtml}
+                        <div>
+                            <strong>${escapeHtml(title)}</strong>
+                            <small>${escapeHtml(authors)}</small>
+                            <small class="book-id-cell">${bookId}</small>
+                        </div>
+                    </div>
+                </td>
+                <td>${escapeHtml(category)}</td>
+                <td style="text-align: right;">${price}</td>
+                <td style="text-align: center;">${status}</td>
+                <td style="text-align: center; white-space: nowrap;">
+                    <button class="btn btn-outline btn-sm" data-book-action="edit" data-book-id="${bookId}">Ubah</button>
+                    <button class="btn btn-outline btn-sm" data-book-action="toggle-hide" data-book-id="${bookId}">${b.is_hidden ? 'Tampilkan' : 'Sembunyikan'}</button>
+                    <button class="btn btn-danger btn-sm" data-book-action="delete" data-book-id="${bookId}">Hapus</button>
+                </td>
+            </tr>
+        `;
+    }).join('');
+}
+
+document.getElementById('searchBook')?.addEventListener('input', renderFilteredBooks);
+
+// Aksi per baris: Ubah / Sembunyikan-Tampilkan / Hapus
+document.getElementById('booksTable')?.addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-book-action]');
+    if (!btn) return;
+    const action = btn.dataset.bookAction;
+    const bookId = btn.dataset.bookId;
+    const managed = allBooksData.find(b => b.book_id === bookId);
+    if (!managed) return;
+
+    if (action === 'edit') {
+        btn.disabled = true;
+        try {
+            const olBook = managed.is_local ? null : (managed._ol || await fetchBookById(bookId));
+            openBookForm({ isLocal: managed.is_local, olBook, managed });
+        } catch (err) {
+            alert('Gagal memuat data buku: ' + err.message);
+        } finally {
+            btn.disabled = false;
+        }
+    } else if (action === 'toggle-hide') {
+        btn.disabled = true;
+        try {
+            await updateAdminBook(bookId, { is_hidden: !managed.is_hidden });
+            await loadBooks();
+        } catch (err) {
+            alert('Gagal: ' + err.message);
+            btn.disabled = false;
+        }
+    } else if (action === 'delete') {
+        const label = managed.is_local
+            ? 'Buku lokal ini akan hilang dari katalog.'
+            : 'Buku Open Library ini akan kembali normal.';
+        const title = managed.title || managed._ol?.title || bookId;
+        if (!confirm(`Hapus data kelola untuk "${title}"? ${label}`)) return;
+        btn.disabled = true;
+        try {
+            await deleteAdminBook(bookId);
+            await loadBooks();
+        } catch (err) {
+            alert('Gagal: ' + err.message);
+            btn.disabled = false;
+        }
+    }
+});
+
+// ----------------------------------------------------------------
+// Cari buku Open Library untuk dikelola
+// ----------------------------------------------------------------
+document.getElementById('searchOlBook')?.addEventListener('input', (e) => {
+    clearTimeout(olSearchTimer);
+    const q = e.target.value.trim();
+    const resultsEl = document.getElementById('olSearchResults');
+    if (q.length < 2) {
+        resultsEl.innerHTML = '';
+        olSearchResults = [];
+        return;
+    }
+    olSearchTimer = setTimeout(async () => {
+        try {
+            const books = await fetchBooks({ query: q, maxResults: 8 });
+            olSearchResults = books || [];
+            renderOlSearchResults();
+        } catch {
+            resultsEl.innerHTML = '<p class="table-empty">Gagal mencari di Open Library.</p>';
+        }
+    }, 400);
+});
+
+function renderOlSearchResults() {
+    const el = document.getElementById('olSearchResults');
+    if (!olSearchResults.length) {
+        el.innerHTML = '<p class="table-empty">Tidak ada buku yang cocok di Open Library.</p>';
+        return;
+    }
+    el.innerHTML = olSearchResults.map((b, i) => `
+        <div class="ol-result">
+            <img src="${escapeHtml(b.thumbnail)}" alt="" class="book-thumb" onerror="this.style.display='none'">
+            <div class="ol-result-info">
+                <strong>${escapeHtml(b.title)}</strong>
+                <small>${escapeHtml((b.authors || []).join(', '))} · ${escapeHtml(b.category || '')} · ${formatRupiah(b.price)}</small>
+            </div>
+            <button class="btn btn-outline btn-sm" data-ol-index="${i}">Kelola</button>
+        </div>
+    `).join('');
+}
+
+document.getElementById('olSearchResults')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-ol-index]');
+    if (!btn) return;
+    const book = olSearchResults[Number(btn.dataset.olIndex)];
+    if (!book) return;
+    const managed = allBooksData.find(b => b.book_id === book.id) || null;
+    openBookForm({ isLocal: false, olBook: book, managed });
+});
+
+document.getElementById('btnAddLocalBook')?.addEventListener('click', () => {
+    openBookForm({ isLocal: true });
+});
+
+// ----------------------------------------------------------------
+// Form buku (modal)
+// ----------------------------------------------------------------
+function fillFormFromManaged(managed, olBook) {
+    const v = managed || {};
+    const set = (id, value, placeholder) => {
+        const el = document.getElementById(id);
+        el.value = value ?? '';
+        if (placeholder !== undefined) el.placeholder = placeholder;
+    };
+    set('bookTitle', v.title, olBook?.title || '');
+    set('bookAuthors', (v.authors || []).join(', '), (olBook?.authors || []).join(', '));
+    set('bookPublisher', v.publisher, olBook?.publisher || '');
+    set('bookPublishedDate', v.published_date, olBook?.publishedDate || '');
+    set('bookCategory', v.category, '');
+    set('bookPrice', v.price, olBook ? String(olBook.price) : '');
+    set('bookLanguage', v.language, olBook?.language || '');
+    set('bookPageCount', v.page_count, olBook?.pageCount ? String(olBook.pageCount) : '');
+    set('bookThumbnail', v.thumbnail, olBook?.thumbnail || '');
+    set('bookDescription', v.description, olBook?.description ? olBook.description.slice(0, 120) + '…' : '');
+    document.getElementById('bookHidden').checked = !!v.is_hidden;
+}
+
+function openBookForm({ isLocal, olBook = null, managed = null }) {
+    editingIsLocal = isLocal;
+    editingManaged = managed;
+    editingBookId = managed ? managed.book_id : (olBook ? olBook.id : null);
+
+    const titleEl = document.getElementById('bookModalTitle');
+    const hintEl = document.getElementById('bookFormHint');
+    const deleteBtn = document.getElementById('btnDeleteManagedBook');
+    document.getElementById('bookForm').reset();
+    document.getElementById('bookFormError').style.display = 'none';
+
+    if (isLocal) {
+        titleEl.textContent = managed ? '✏️ Ubah Buku Lokal' : '➕ Tambah Buku Sendiri';
+        hintEl.textContent = 'Buku lokal tersimpan penuh di database toko. Judul dan harga wajib diisi.';
+    } else {
+        titleEl.textContent = managed ? '✏️ Ubah Buku Open Library' : '✏️ Kelola Buku Open Library';
+        hintEl.textContent = 'Kosongkan field untuk memakai nilai dari Open Library. Hanya field yang diisi yang diubah.';
+    }
+    deleteBtn.style.display = managed ? '' : 'none';
+    fillFormFromManaged(managed, olBook);
+
+    document.getElementById('bookFormIsLocal').value = isLocal ? '1' : '0';
+    document.getElementById('bookFormId').value = editingBookId || '';
+    document.getElementById('bookModal').classList.add('active');
+}
+
+function closeBookModal() {
+    document.getElementById('bookModal').classList.remove('active');
+}
+
+document.getElementById('bookModalClose')?.addEventListener('click', closeBookModal);
+document.getElementById('bookFormCancel')?.addEventListener('click', closeBookModal);
+document.getElementById('bookModal')?.addEventListener('click', (e) => {
+    if (e.target.id === 'bookModal') closeBookModal();
+});
+
+// Hapus data kelola dari dalam modal
+document.getElementById('btnDeleteManagedBook')?.addEventListener('click', async () => {
+    if (!editingBookId) return;
+    if (!confirm('Hapus data kelola untuk buku ini? Buku Open Library akan kembali normal; buku lokal akan hilang dari katalog.')) return;
+    try {
+        await deleteAdminBook(editingBookId);
+        closeBookModal();
+        await loadBooks();
+    } catch (err) {
+        const errorEl = document.getElementById('bookFormError');
+        errorEl.textContent = err.message || 'Gagal menghapus buku.';
+        errorEl.style.display = 'block';
+    }
+});
+
+document.getElementById('bookForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errorEl = document.getElementById('bookFormError');
+    errorEl.style.display = 'none';
+
+    const isLocal = document.getElementById('bookFormIsLocal').value === '1';
+    const bookId = document.getElementById('bookFormId').value || null;
+    const text = (id) => document.getElementById(id).value.trim();
+    const num = (id) => {
+        const raw = document.getElementById(id).value.trim();
+        if (!raw) return null;
+        const n = Number(raw);
+        return Number.isFinite(n) ? n : NaN;
+    };
+
+    const values = {
+        title: text('bookTitle') || null,
+        authors: text('bookAuthors') || null,
+        publisher: text('bookPublisher') || null,
+        published_date: text('bookPublishedDate') || null,
+        category: document.getElementById('bookCategory').value || null,
+        price: num('bookPrice'),
+        language: text('bookLanguage') || null,
+        page_count: num('bookPageCount'),
+        thumbnail: text('bookThumbnail') || null,
+        description: text('bookDescription') || null,
+        is_hidden: document.getElementById('bookHidden').checked,
+    };
+
+    const fail = (message) => {
+        errorEl.textContent = message;
+        errorEl.style.display = 'block';
+    };
+    if (Number.isNaN(values.price) || Number.isNaN(values.page_count)) {
+        fail('Harga dan jumlah halaman harus berupa angka.');
+        return;
+    }
+    if (isLocal && !values.title) {
+        fail('Judul wajib diisi untuk buku lokal.');
+        return;
+    }
+    if (isLocal && values.price === null) {
+        fail('Harga wajib diisi untuk buku lokal.');
+        return;
+    }
+    if (!isLocal && !bookId) {
+        fail('Buku Open Library tidak ditemukan.');
+        return;
+    }
+
+    // Buat baru: kirim hanya field yang diisi (kosong = bukan override).
+    // Ubah: kirim semua field (kosong = hapus override field itu).
+    let payload;
+    if (editingManaged) {
+        payload = { ...values };
+    } else {
+        payload = { is_local: isLocal, is_hidden: values.is_hidden };
+        for (const [key, value] of Object.entries(values)) {
+            if (key === 'is_hidden') continue;
+            if (value !== null) payload[key] = value;
+        }
+        if (!isLocal) {
+            payload.book_id = editingBookId;
+            const hasChange = Object.keys(payload).some(k => k !== 'book_id' && k !== 'is_local' && !(k === 'is_hidden' && !payload.is_hidden));
+            if (!hasChange) {
+                fail('Tidak ada perubahan — isi minimal satu field atau centang "Sembunyikan".');
+                return;
+            }
+        }
+    }
+
+    const saveBtn = document.getElementById('btnSaveBook');
+    saveBtn.disabled = true;
+    saveBtn.textContent = 'Menyimpan...';
+    try {
+        if (editingManaged) {
+            await updateAdminBook(editingBookId, payload);
+        } else {
+            await createAdminBook(payload);
+        }
+        closeBookModal();
+        await loadBooks();
+    } catch (err) {
+        fail(err.message || 'Gagal menyimpan buku.');
+    } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Simpan';
+    }
+});
+
+// ----------------------------------------------------------------
 // Tabs
 // ----------------------------------------------------------------
 document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -379,6 +751,11 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
         // Lazy load users saat tab pertama kali dibuka
         if (tab === 'users' && allUsersData.length === 0) {
             loadUsers();
+        }
+
+        // Lazy load buku saat tab pertama kali dibuka
+        if (tab === 'books' && allBooksData.length === 0) {
+            loadBooks();
         }
     });
 });
