@@ -186,6 +186,27 @@ export function generatePaymentId() {
 }
 
 /**
+ * Nomor Virtual Account unik per pesanan (simulasi).
+ * Nomor dasar dari katalog diganti 6 digit terakhirnya dengan angka
+ * turunan dari ID pesanan, jadi tiap pesanan punya nomor VA sendiri
+ * seperti di toko sungguhan.
+ * @param {Object} method metode dari katalog (punya destination.number)
+ * @param {string} orderId ID pesanan
+ * @returns {string} nomor VA khusus pesanan ini
+ */
+export function generateVirtualAccountNumber(method, orderId) {
+  const base = String(method?.destination?.number || "").replace(/\D/g, "");
+  if (!base) return "";
+  let hash = 0;
+  for (const ch of String(orderId || "")) {
+    hash = ((hash * 31) + ch.charCodeAt(0)) >>> 0;
+  }
+  const suffix = String(hash % 1000000).padStart(6, "0");
+  if (base.length <= 6) return suffix;
+  return base.slice(0, -6) + suffix;
+}
+
+/**
  * Save payment transaction to backend
  * @param {Object} transaction
  * @returns {Promise<Object>} transaksi yang tersimpan
@@ -203,6 +224,7 @@ export async function savePayment(transaction) {
         paymentMethod: transaction.paymentMethod,
         buyer: transaction.buyer,
         fromCart: Boolean(transaction.fromCart),
+        paymentDetail: transaction.paymentDetail || null,
       }),
     });
 
