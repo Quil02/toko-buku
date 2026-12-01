@@ -50,7 +50,7 @@ export const PAYMENT_METHODS_FALLBACK = [
     group: 'Virtual Account',
     kind: 'va',
     brand: 'mandiri',
-    description: 'Bayar via Livin' by Mandiri atau ATM Mandiri',
+    description: "Bayar via Livin' by Mandiri atau ATM Mandiri",
     destination: { name: 'Mandiri Virtual Account', number: '1370012345678', owner: 'TokoBuku Digital' },
     expiryMinutes: 60,
   },
