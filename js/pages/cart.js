@@ -19,6 +19,7 @@ import {
   clearCart,
 } from '../api/cartApi.js';
 import { formatRupiah } from '../api/paymentApi.js';
+import { fillCardRatings } from '../api/ratingApi.js';
 import { getUser, isAuthenticated, clearAuth, redirectIfAdmin } from '../utils/authStorage.js';
 
 // Escape teks sebelum dimasukkan ke innerHTML (cegah XSS).
@@ -173,6 +174,9 @@ function renderCart() {
   `;
 
   bindCartEvents();
+
+  // Isi rating tiap item dari satu panggilan batch.
+  fillCardRatings(cartBody);
 }
 
 function renderCartItem(item) {
@@ -193,6 +197,7 @@ function renderCartItem(item) {
         <div class="cart-item-category">${escapeHtml(item.category || 'Umum')}</div>
         <div class="cart-item-title" title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</div>
         <div class="cart-item-author">${escapeHtml(authors)}</div>
+        <div class="cart-item-rating" data-rating-for="${escapeHtml(item.id)}"></div>
       </div>
       <div class="cart-item-controls">
         <div class="cart-item-subtotal">${formatRupiah(item.price)}</div>

@@ -473,3 +473,14 @@ ul    { list-style: none; }
 @media (min-width: 768px) {
   .navbar-mobile-drawer { display: none !important; }
 }
+
+/* ---- Rating di kartu buku (katalog, keranjang, wishlist) ---- */
+.book-card-rating,
+.cart-item-rating,
+.wishlist-card-rating {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  min-height: 1.1rem;
+}
+.card-rating-stars { color: var(--warning); letter-spacing: 0.05rem; }
+.card-rating-empty { font-style: italic; }

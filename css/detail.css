@@ -288,6 +288,59 @@
 .review-item-rating { color: var(--warning); font-size: 0.9rem; margin-bottom: 0.5rem; }
 .review-item-comment { font-size: 0.93rem; line-height: 1.65; color: var(--text-muted); }
 
+/* ---- Rating Summary Stars ---- */
+.book-detail-rating-summary .rating-stars {
+  font-size: 1.1rem;
+  letter-spacing: 0.1rem;
+}
+
+/* ---- Rating Distribution Bars ---- */
+.rating-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 2rem;
+}
+.rating-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.rating-bar-label { width: 2rem; }
+.rating-bar-track {
+  flex: 1;
+  height: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.rating-bar-fill { height: 100%; background: var(--warning); }
+.rating-bar-count { width: 1.5rem; text-align: right; }
+
+/* ---- Review Form Extras ---- */
+.review-comment-input {
+  width: 100%;
+  min-height: 90px;
+  padding: 0.75rem;
+  border: 1px solid var(--border-2);
+  border-radius: 0.5rem;
+  font: inherit;
+  font-size: 0.95rem;
+  resize: vertical;
+  margin-bottom: 1rem;
+  background: var(--surface);
+  color: var(--text);
+}
+.review-form-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.review-note { color: var(--text-muted); font-size: 0.95rem; }
+.review-note a { color: var(--primary); }
+.review-error { color: var(--danger); font-size: 0.9rem; margin-bottom: 1rem; }
+.review-error.hidden { display: none; }
+.reviews-empty { color: var(--text-muted); font-style: italic; }
+
 /* ---- Skeleton Layout ---- */
 .book-detail-skeleton {
   display: grid;

@@ -78,6 +78,23 @@ def init_db():
         )
     ''')
     
+    # Ratings table — satu rating per user per buku (bisa diubah).
+    # book_id memakai id Open Library yang sama seperti di transaksi,
+    # keranjang, dan wishlist (mis. "OL45804W").
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS ratings (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            book_id TEXT NOT NULL,
+            user_id TEXT NOT NULL,
+            rating INTEGER NOT NULL,
+            comment TEXT,
+            createdAt TEXT NOT NULL,
+            updatedAt TEXT NOT NULL,
+            UNIQUE (book_id, user_id),
+            FOREIGN KEY (user_id) REFERENCES users(id)
+        )
+    ''')
+
     # Migrasi untuk database lama
     ensure_column(cursor, "cart", "quantity", "INTEGER NOT NULL DEFAULT 1")
     ensure_column(cursor, "transactions", "buyerName", "TEXT")

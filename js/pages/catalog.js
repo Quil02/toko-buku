@@ -1,5 +1,6 @@
 import { initMobileNav } from '../utils/mobileNav.js';
 import { fetchBooks } from '../api/bookApi.js';
+import { fillCardRatings } from '../api/ratingApi.js';
 import { getUser, isAuthenticated, isGuest, clearAuth, redirectIfAdmin } from '../utils/authStorage.js';
 
 // Admin tidak boleh di halaman ini
@@ -120,6 +121,7 @@ function renderBooks(books) {
         <span class="book-card-category">${book.categories[0] || 'Umum'}</span>
         <h3 class="book-card-title" title="${book.title}">${book.title}</h3>
         <p class="book-card-author">${book.authors.join(', ')}</p>
+        <div class="book-card-rating" data-rating-for="${book.id}"></div>
         <div class="book-card-footer">
           <span class="book-card-price">${formatRupiah(book.price)}</span>
           <a href="book-detail.html?id=${encodeURIComponent(book.id)}" class="btn btn-primary book-card-btn">Detail</a>
@@ -127,6 +129,9 @@ function renderBooks(books) {
       </div>
     </article>
   `).join('');
+
+  // Isi rating tiap kartu dari satu panggilan batch.
+  fillCardRatings(booksGrid);
 }
 
 /**
