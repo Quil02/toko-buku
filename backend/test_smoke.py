@@ -1,8 +1,9 @@
 """Smoke test untuk Toko Buku (pengganti backend/test_api2.py).
 
 Menyalakan server dari salinan sementara repo (jadi database asli tidak
-ikut berubah), lalu memeriksa endpoint utama. Tidak memakai akun atau
-endpoint admin sama sekali.
+ikut berubah), lalu memeriksa endpoint utama. Endpoint admin dipakai
+di bagian kelola buku (login admin bawaan: admin@tokobuku.com /
+admin123, di-seed otomatis saat database kosong).
 
 Stdlib-only: urllib + subprocess.
 
@@ -320,6 +321,140 @@ def main():
         check("wishlist duplikat ditolak",
               status == 200 and body.get("success") is False,
               f"status={status}, body={body}")
+
+        # --- Kelola buku (admin) ---
+        # Login sebagai admin (di-seed otomatis saat database kosong).
+        status, body = http("POST", "/api/auth/login", {
+            "emailOrUsername": "admin@tokobuku.com", "password": "admin123",
+        })
+        token_admin = body.get("token") if isinstance(body, dict) else None
+        check("login admin berhasil",
+              status == 200 and bool(token_admin),
+              f"status={status}, body={body}")
+        if token_admin:
+            # Tanpa token -> 401; user biasa -> 403.
+            status, body = http("POST", "/api/admin/books", {
+                "is_local": True, "title": "Buku Lokal Uji", "price": 15000,
+            })
+            check("POST /api/admin/books tanpa token ditolak 401",
+                  status == 401, f"status={status}, body={body}")
+            status, body = http("POST", "/api/admin/books", {
+                "is_local": True, "title": "Buku Lokal Uji", "price": 15000,
+            }, token=token)
+            check("POST /api/admin/books user biasa ditolak 403",
+                  status == 403, f"status={status}, body={body}")
+
+            # Buku lokal tanpa judul -> 400; tanpa harga -> 400.
+            status, body = http("POST", "/api/admin/books", {
+                "is_local": True, "price": 15000,
+            }, token=token_admin)
+            check("POST buku lokal tanpa judul ditolak 400",
+                  status == 400, f"status={status}, body={body}")
+            status, body = http("POST", "/api/admin/books", {
+                "is_local": True, "title": "Buku Lokal Uji",
+            }, token=token_admin)
+            check("POST buku lokal tanpa harga ditolak 400",
+                  status == 400, f"status={status}, body={body}")
+
+            # Buku lokal valid -> tersimpan, id diawali "local-".
+            status, body = http("POST", "/api/admin/books", {
+                "is_local": True, "title": "Buku Lokal Uji", "authors": ["Penulis Uji"],
+                "category": "Fiction", "price": 15000, "description": "Buku uji admin.",
+            }, token=token_admin)
+            local_book = body.get("book") if isinstance(body, dict) else None
+            local_id = local_book.get("book_id") if isinstance(local_book, dict) else None
+            check("POST buku lokal berhasil",
+                  status == 200 and bool(local_id) and local_id.startswith("local-")
+                  and local_book.get("price") == 15000
+                  and local_book.get("category") == "Fiction",
+                  f"status={status}, body={body}")
+
+            # Endpoint publik memuat buku lokal itu.
+            status, body = http("GET", "/api/books/managed")
+            local_ids = [b.get("id") for b in body.get("local", [])] if isinstance(body, dict) else []
+            check("GET /api/books/managed memuat buku lokal",
+                  status == 200 and local_id in local_ids,
+                  f"status={status}, body={body}")
+
+            # Ubah harga buku lokal (15000 -> 12000); kategori harus
+            # tetap "Fiction", bukan tertimpa default.
+            status, body = http("PUT", f"/api/admin/books/{local_id}", {
+                "price": 12000,
+            }, token=token_admin)
+            check("PUT buku lokal mengubah harga tanpa menimpa kategori",
+                  status == 200 and (body.get("book") or {}).get("price") == 12000
+                  and (body.get("book") or {}).get("category") == "Fiction",
+                  f"status={status}, body={body}")
+
+            # Override buku Open Library: ubah harga OL45804W.
+            status, body = http("POST", "/api/admin/books", {
+                "book_id": "OL45804W", "price": 12345,
+            }, token=token_admin)
+            check("POST override harga buku OL berhasil",
+                  status == 200 and (body.get("book") or {}).get("price") == 12345,
+                  f"status={status}, body={body}")
+
+            # Override yang sama lagi -> 409 (pakai PUT untuk mengubah).
+            status, body = http("POST", "/api/admin/books", {
+                "book_id": "OL45804W", "price": 9999,
+            }, token=token_admin)
+            check("POST override yang sudah ada ditolak 409",
+                  status == 409, f"status={status}, body={body}")
+
+            # Endpoint publik memuat override itu.
+            status, body = http("GET", "/api/books/managed")
+            ov = body.get("overrides", {}).get("OL45804W") if isinstance(body, dict) else None
+            check("GET /api/books/managed memuat override harga",
+                  status == 200 and ov is not None and ov.get("price") == 12345,
+                  f"status={status}, body={body}")
+
+            # Sembunyikan buku OL lain, lalu cek daftar hidden.
+            status, body = http("POST", "/api/admin/books", {
+                "book_id": "OL99999W", "is_hidden": True,
+            }, token=token_admin)
+            check("POST sembunyikan buku OL berhasil",
+                  status == 200 and (body.get("book") or {}).get("is_hidden") is True,
+                  f"status={status}, body={body}")
+            status, body = http("GET", "/api/books/managed")
+            check("GET /api/books/managed memuat daftar hidden",
+                  status == 200 and "OL99999W" in (body.get("hidden") or []),
+                  f"status={status}, body={body}")
+
+            # Tampilkan lagi buku yang disembunyikan -> barisnya hilang
+            # (tidak ada override lain), jadi tidak ada di daftar lagi.
+            status, body = http("PUT", "/api/admin/books/OL99999W", {
+                "is_hidden": False,
+            }, token=token_admin)
+            check("PUT tampilkan lagi buku yang disembunyikan menghapus barisnya",
+                  status == 200 and body.get("deleted") is True,
+                  f"status={status}, body={body}")
+            status, body = http("GET", "/api/books/managed")
+            check("buku yang ditampilkan lagi hilang dari daftar hidden",
+                  status == 200 and "OL99999W" not in (body.get("hidden") or []),
+                  f"status={status}, body={body}")
+
+            # Harga tidak valid ditolak 400.
+            status, body = http("POST", "/api/admin/books", {
+                "book_id": "OL77777W", "price": -100,
+            }, token=token_admin)
+            check("POST override harga negatif ditolak 400",
+                  status == 400, f"status={status}, body={body}")
+
+            # Hapus override OL45804W dan buku lokal.
+            status, body = http("DELETE", "/api/admin/books/OL45804W", token=token_admin)
+            check("DELETE override buku OL berhasil",
+                  status == 200, f"status={status}, body={body}")
+            status, body = http("DELETE", f"/api/admin/books/{local_id}", token=token_admin)
+            check("DELETE buku lokal berhasil",
+                  status == 200, f"status={status}, body={body}")
+            status, body = http("DELETE", "/api/admin/books/OL45804W", token=token_admin)
+            check("DELETE buku yang sudah tidak ada ditolak 404",
+                  status == 404, f"status={status}, body={body}")
+            status, body = http("GET", "/api/books/managed")
+            check("endpoint publik kosong sesudah semua dihapus",
+                  status == 200 and body.get("overrides") == {}
+                  and body.get("hidden") == [] and body.get("local") == [],
+                  f"status={status}, body={body}")
     finally:
         if proc is not None:
             proc.terminate()
