@@ -10,6 +10,14 @@ let allBooks = [];
 let masterBooks = [];
 let debounceTimer = null;
 
+// Penanda urutan request pencarian — jawaban fetch yang lebih lama
+// dari ketikan terbaru dibuang, supaya hasil lama tidak menimpa
+// hasil baru. lastServerQuery = kata kunci dari fetch server
+// terakhir yang selesai (dipakai untuk membedakan "belum dijawab
+// server" dengan "server sudah menjawab: memang tidak ada").
+let searchSeq = 0;
+let lastServerQuery = null;
+
 try {
   const cached = sessionStorage.getItem('tokobuku_cached_books');
   if (cached) {
@@ -106,19 +114,38 @@ function renderEmpty(message = 'Tidak ada buku yang sesuai dengan filter atau pe
   `;
 }
 
+function renderError() {
+  booksGrid.innerHTML = `
+    <div class="catalog-state">
+      <div class="catalog-state-icon">⚠️</div>
+      <h3 class="catalog-state-title">Gagal Mengambil Data</h3>
+      <p class="catalog-state-desc">Terjadi kendala saat terhubung ke Open Library API. Silakan coba lagi.</p>
+      <button class="btn btn-primary" id="btnRetryCatalog" style="margin-top: 1rem;">Coba Lagi</button>
+    </div>
+  `;
+  document.getElementById('btnRetryCatalog')?.addEventListener('click', () => {
+    renderLoading();
+    loadBooksFromApi();
+  });
+}
+
 function renderBooks(books) {
   if (!books || books.length === 0) {
     renderEmpty();
     return;
   }
 
+  // Label kategori kartu: dari kategori buku itu sendiri (ditandai
+  // saat fetch di bookApi.js). JANGAN pakai kategori yang sedang
+  // dipilih di filter — kalau fetch kategori gagal/kosong dan yang
+  // tampil buku lama, labelnya ikut berbohong.
   booksGrid.innerHTML = books.map(book => `
     <article class="book-card" style="animation: fadeInUp 0.3s ease both;">
       <div class="book-card-cover-wrap">
         <img src="${book.thumbnail}" alt="${book.title}" class="book-card-cover" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?w=400&auto=format&fit=crop&q=80'">
       </div>
       <div class="book-card-body">
-        <span class="book-card-category">${book.categories[0] || 'Umum'}</span>
+        <span class="book-card-category">${book.category || book.categories[0] || 'Umum'}</span>
         <h3 class="book-card-title" title="${book.title}">${book.title}</h3>
         <p class="book-card-author">${book.authors.join(', ')}</p>
         <div class="book-card-rating" data-rating-for="${book.id}"></div>
@@ -184,6 +211,15 @@ function applyClientFilters() {
   }
 
   if (filtered.length === 0 && searchTerm) {
+    // Tidak ada yang cocok di buku yang sudah dimuat. Kalau server
+    // belum menjawab untuk kata kunci ini, tampilkan skeleton
+    // (loading) — bukan "tidak ditemukan". Hasilnya bisa jadi ada
+    // di server tapi belum sampai; "tidak ditemukan" hanya tampil
+    // kalau server sudah menjawab untuk kata kunci yang sama.
+    if (searchTerm !== lastServerQuery) {
+      renderLoading();
+      return;
+    }
     renderEmpty(`Tidak ada buku yang sesuai dengan pencarian "${searchTerm}". Coba gunakan kata kunci yang berbeda.`);
     return;
   }
@@ -200,12 +236,22 @@ async function loadBooksFromApi() {
   // Saat kategori spesifik dipilih tanpa search → query = nama kategori.
   const query = searchTerm || (checkedCategory ? checkedCategory : '');
 
+  // Tandai request ini; kalau user mengetik lagi sebelum fetch
+  // selesai, request yang lebih baru akan menaikkan searchSeq dan
+  // jawaban request ini dibuang di bawah.
+  const mySeq = ++searchSeq;
+
   if (allBooks.length === 0) {
     renderLoading();
   }
 
   try {
     const books = await fetchBooks({ query, category: checkedCategory, maxResults: 24 });
+    // Abaikan jawaban basi: user sudah mengetik kata kunci baru
+    // (atau ganti kategori) sesudah request ini dikirim.
+    if (mySeq !== searchSeq || searchInput.value.trim() !== searchTerm) return;
+
+    lastServerQuery = searchTerm;
     if (books && books.length > 0) {
       if (!searchTerm && !checkedCategory) {
         masterBooks = books;
@@ -215,6 +261,14 @@ async function loadBooksFromApi() {
       }
       allBooks = books;
       try { sessionStorage.setItem('tokobuku_cached_books', JSON.stringify(masterBooks)); } catch (e) {}
+    } else if (checkedCategory && !searchTerm) {
+      // Kategori dipilih (tanpa kata kunci) tapi server tidak
+      // mengembalikan buku: JANGAN tampilkan buku lama dari kategori
+      // lain — itu yang membuat kategori terlihat salah (mis. History
+      // menampilkan buku pemrograman). Tampilkan kosong saja.
+      // Kalau sedang mencari (ada kata kunci), fallback ke masterBooks
+      // tetap dipakai supaya pencarian lokal tetap jalan (PR #12).
+      allBooks = [];
     } else {
       // Jika API Open Library tidak menemukan buku,
       // gunakan masterBooks agar pencarian tetap mencocokkan buku yang ada
@@ -222,17 +276,26 @@ async function loadBooksFromApi() {
     }
     applyClientFilters();
   } catch (error) {
-    if (allBooks.length > 0 || masterBooks.length > 0) {
+    // Sama: jawaban error dari request basi tidak boleh menimpa
+    // hasil request yang lebih baru.
+    if (mySeq !== searchSeq || searchInput.value.trim() !== searchTerm) return;
+
+    // Server gagal menjawab untuk kata kunci ini — jangan biarkan
+    // skeleton menggantung: tandai sudah dijawab supaya filter lokal
+    // boleh menampilkan "tidak ditemukan" kalau memang tidak ada
+    // yang cocok di cache.
+    lastServerQuery = searchTerm;
+    if (checkedCategory && !searchTerm) {
+      // Kategori dipilih (tanpa kata kunci) tapi server gagal menjawab:
+      // jangan tampilkan buku lama kategori lain. Tampilkan error +
+      // tombol coba lagi. Kalau sedang mencari, fallback ke buku lama
+      // tetap dipakai supaya pencarian lokal tetap jalan (PR #12).
+      renderError();
+    } else if (allBooks.length > 0 || masterBooks.length > 0) {
       if (allBooks.length === 0) allBooks = [...masterBooks];
       applyClientFilters();
     } else {
-      booksGrid.innerHTML = `
-        <div class="catalog-state">
-          <div class="catalog-state-icon">⚠️</div>
-          <h3 class="catalog-state-title">Gagal Mengambil Data</h3>
-          <p class="catalog-state-desc">Terjadi kendala saat terhubung ke Open Library API. Silakan coba lagi.</p>
-        </div>
-      `;
+      renderError();
     }
   }
 }
@@ -250,6 +313,15 @@ searchInput.addEventListener('input', () => {
 });
 
 categoryFilterGroup?.addEventListener('change', () => {
+  // Pindah kategori = daftar baru: kosongkan pencarian supaya yang
+  // tampil murni buku kategori itu (kalau tidak, kata kunci lama
+  // yang menang dan hasilnya bukan kategori yang ditekan), batalkan
+  // debounce pencarian yang masih menunggu, lalu tampilkan skeleton
+  // selagi fetch jalan — jangan biarkan buku kategori lama diam
+  // di layar seolah-olah itu hasilnya.
+  searchInput.value = '';
+  clearTimeout(debounceTimer);
+  renderLoading();
   loadBooksFromApi();
 });
 
@@ -269,6 +341,7 @@ resetFilterBtn?.addEventListener('click', () => {
   const defaultRadio = document.querySelector('input[name="category"][value=""]');
   if (defaultRadio) defaultRadio.checked = true;
   try { sessionStorage.removeItem('tokobuku_active_category'); } catch (e) {}
+  renderLoading();
   loadBooksFromApi();
 });
 
