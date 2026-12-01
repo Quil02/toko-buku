@@ -43,8 +43,8 @@ const paymentDetailBody  = document.getElementById("paymentDetailBody");
 const paymentAmountEl    = document.getElementById("paymentAmount");
 
 // Urutan grup seperti di toko buku online (Gramedia): QRIS dulu,
-// lalu Virtual Account, E-Wallet, terakhir Kartu.
-const GROUP_ORDER = ["QRIS", "Virtual Account", "E-Wallet", "Kartu"];
+// lalu Virtual Account.
+const GROUP_ORDER = ["QRIS", "Virtual Account"];
 
 // Katalog yang sedang dipakai (dari backend, atau cadangan lokal).
 let paymentMethodsById = new Map();
@@ -174,12 +174,6 @@ function hideAlert() {
 // Logo digambar sebagai lencana warna khas tiap merek (bukan file gambar),
 // supaya tetap tampil saat aplikasi dijalankan offline tanpa internet.
 function brandBadgeHTML(method) {
-  if (method.brand === "card") {
-    return `<span class="brand-row">
-      <span class="brand-badge brand-visa">VISA</span>
-      <span class="brand-badge brand-mc"><span class="mc-circle mc-red"></span><span class="mc-circle mc-yellow"></span></span>
-    </span>`;
-  }
   return `<span class="brand-badge brand-${escapeHtml(method.brand)}">${escapeHtml(method.short || method.label)}</span>`;
 }
 
@@ -283,47 +277,17 @@ function updatePaymentDetailForm(methodId) {
       </div>
       ${expiryHint}
     `;
-  } else if (method.kind === "ewallet") {
-    paymentDetailBody.innerHTML = `
-      <div class="payment-detail-info">
-        <span class="payment-detail-badge ewallet">📱 E-Wallet</span>
-        <p class="payment-detail-hint">Kirim pembayaran ke nomor e-wallet toko berikut.</p>
-      </div>
-      <div class="form-group">
-        <label>E-Wallet Tujuan</label>
-        <input type="text" value="${escapeHtml(destination.name || method.label)}" readonly />
-      </div>
-      <div class="form-group">
-        <label>Nomor Tujuan</label>
-        <input type="text" value="${escapeHtml(destination.number || "-")}" readonly />
-      </div>
-      ${expiryHint}
-    `;
   } else if (method.kind === "qris") {
     paymentDetailBody.innerHTML = `
       <div class="payment-detail-info">
         <span class="payment-detail-badge qris">QRIS</span>
-        <p class="payment-detail-hint">Scan dengan GoPay, OVO, DANA, atau m-banking apa pun.</p>
+        <p class="payment-detail-hint">Scan dengan m-banking apa pun.</p>
       </div>
       <div class="qris-box">
         ${pseudoQrSvg(currentPaymentId)}
         <div class="qris-caption">Kode QR simulasi — bukan kode bayar asli</div>
       </div>
       ${expiryHint}
-    `;
-  } else if (method.kind === "card") {
-    paymentDetailBody.innerHTML = `
-      <div class="payment-detail-info">
-        <span class="payment-detail-badge">Kartu Kredit / Debit</span>
-        <p class="payment-detail-hint">Visa / Mastercard. Pembayaran kartu disimulasikan.</p>
-      </div>
-      <div class="form-group">
-        <span class="brand-row">
-          <span class="brand-badge brand-visa">VISA</span>
-          <span class="brand-badge brand-mc"><span class="mc-circle mc-red"></span><span class="mc-circle mc-yellow"></span></span>
-        </span>
-      </div>
-      <p class="payment-detail-hint">Jangan masukkan nomor kartu asli — aplikasi ini tidak memproses pembayaran sungguhan.</p>
     `;
   } else {
     paymentDetailBody.innerHTML = "";
