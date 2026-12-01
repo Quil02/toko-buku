@@ -1,1 +1,190 @@
-IiIiUmF0aW5nIGRhbiB1bGFzYW4gYnVrdSAoYmludGFuZyAxLTUgKyBrb21lbnRhciBvcHNpb25hbCkuCgpIYW55YSBwZW1iZWxpIGJ1a3UgeWFuZyBiaXNhIG1lbWJlcmkgcmF0aW5nIOKAlCBkaWNlayBsZXdhdCByaXdheWF0CnRyYW5zYWtzaSwgc2FtYSBzZXBlcnRpIGVuZHBvaW50IGNoZWNrIGRpIHRyYW5zYWN0aW9uLnB5LiBTYXR1IHVzZXIKc2F0dSByYXRpbmcgcGVyIGJ1a3U7IG1lbmdpcmltIGxhZ2kgYmVyYXJ0aSBtZW5ndWJhaCByYXRpbmcgbGFtYS4KIiIiCmZyb20gZmFzdGFwaSBpbXBvcnQgQVBJUm91dGVyLCBIVFRQRXhjZXB0aW9uLCBIZWFkZXIKZnJvbSB0eXBpbmcgaW1wb3J0IE9wdGlvbmFsCmltcG9ydCBzcWxpdGUzCmltcG9ydCBqc29uCmZyb20gbW9kZWxzIGltcG9ydCBEQl9OQU1FLCBnZXRfdXNlcl9mcm9tX3Rva2VuCmZyb20gdXRpbHMgaW1wb3J0IGdldF90aW1lc3RhbXAKCnJvdXRlciA9IEFQSVJvdXRlcigpCgpNQVhfQ09NTUVOVF9MRU5HVEggPSAxMDAwCgoKZGVmIF91c2VyX2hhc19wdXJjaGFzZWQodXNlcl9pZDogc3RyLCBib29rX2lkOiBzdHIpIC0+IGJvb2w6CiAgICAiIiJDZWsgYXBha2FoIHVzZXIgcGVybmFoIG1lbWJlbGkgYnVrdSBpbmkgKHNjYW4gaXRlbXMgdHJhbnNha3NpKS4iIiIKICAgIGNvbm4gPSBzcWxpdGUzLmNvbm5lY3QoREJfTkFNRSkKICAgIGN1cnNvciA9IGNvbm4uY3Vyc29yKCkKICAgIGN1cnNvci5leGVjdXRlKAogICAgICAgICJTRUxFQ1QgaXRlbXMgRlJPTSB0cmFuc2FjdGlvbnMgV0hFUkUgdXNlcl9pZCA9ID8iLAogICAgICAgICh1c2VyX2lkLCkKICAgICkKICAgIHJvd3MgPSBjdXJzb3IuZmV0Y2hhbGwoKQogICAgY29ubi5jbG9zZSgpCgogICAgZm9yIHJvdyBpbiByb3dzOgogICAgICAgIHRyeToKICAgICAgICAgICAgaXRlbXMgPSBqc29uLmxvYWRzKHJvd1swXSkgb3IgW10KICAgICAgICBleGNlcHQgKFR5cGVFcnJvciwgVmFsdWVFcnJvcik6CiAgICAgICAgICAgIGl0ZW1zID0gW10KICAgICAgICBmb3IgaXRlbSBpbiBpdGVtczoKICAgICAgICAgICAgaWYgc3RyKGl0ZW0uZ2V0KCJpZCIpIG9yICIiKS5zdHJpcCgpID09IHN0cihib29rX2lkKS5zdHJpcCgpOgogICAgICAgICAgICAgICAgcmV0dXJuIFRydWUKICAgIHJldHVybiBGYWxzZQoKCmRlZiBfc3VtbWFyeShjdXJzb3IsIGJvb2tfaWQ6IHN0cikgLT4gZGljdDoKICAgICIiIlJhdGEtcmF0YSwganVtbGFoLCBkYW4gc2ViYXJhbiBiaW50YW5nIDEtNSB1bnR1ayBzYXR1IGJ1a3UuIiIiCiAgICBjdXJzb3IuZXhlY3V0ZSgKICAgICAgICAiU0VMRUNUIENPVU5UKCopLCBBVkcocmF0aW5nKSBGUk9NIHJhdGluZ3MgV0hFUkUgYm9va19pZCA9ID8iLAogICAgICAgIChib29rX2lkLCkKICAgICkKICAgIGNvdW50LCBhdmVyYWdlID0gY3Vyc29yLmZldGNob25lKCkKICAgIGN1cnNvci5leGVjdXRlKAogICAgICAgICJTRUxFQ1QgcmF0aW5nLCBDT1VOVCgqKSBGUk9NIHJhdGluZ3MgV0hFUkUgYm9va19pZCA9ID8gR1JPVVAgQlkgcmF0aW5nIiwKICAgICAgICAoYm9va19pZCwpCiAgICApCiAgICBkaXN0cmlidXRpb24gPSB7c3RyKHN0YXIpOiAwIGZvciBzdGFyIGluIHJhbmdlKDEsIDYpfQogICAgZm9yIHN0YXIsIG4gaW4gY3Vyc29yLmZldGNoYWxsKCk6CiAgICAgICAgZGlzdHJpYnV0aW9uW3N0cihzdGFyKV0gPSBuCiAgICByZXR1cm4gewogICAgICAgICJjb3VudCI6IGNvdW50LAogICAgICAgICJhdmVyYWdlIjogcm91bmQoYXZlcmFnZSwgMSkgaWYgYXZlcmFnZSBpcyBub3QgTm9uZSBlbHNlIDAsCiAgICAgICAgImRpc3RyaWJ1dGlvbiI6IGRpc3RyaWJ1dGlvbiwKICAgIH0KCgpkZWYgX3ZhbGlkYXRlX3JhdGluZyh2YWx1ZSkgLT4gaW50OgogICAgIiIiUmF0aW5nIGhhcnVzIGJpbGFuZ2FuIGJ1bGF0IDEtNSAoZmxvYXQgYmVybmlsYWkgYnVsYXQgZGl0ZXJpbWEpLiIiIgogICAgaWYgaXNpbnN0YW5jZSh2YWx1ZSwgYm9vbCk6CiAgICAgICAgcmFpc2UgSFRUUEV4Y2VwdGlvbihzdGF0dXNfY29kZT00MDAsIGRldGFpbD0iUmF0aW5nIGhhcnVzIGFuZ2thIDEgc2FtcGFpIDUuIikKICAgIGlmIGlzaW5zdGFuY2UodmFsdWUsIGZsb2F0KSBhbmQgdmFsdWUuaXNfaW50ZWdlcigpOgogICAgICAgIHZhbHVlID0gaW50KHZhbHVlKQogICAgaWYgbm90IGlzaW5zdGFuY2UodmFsdWUsIGludCkgb3IgdmFsdWUgPCAxIG9yIHZhbHVlID4gNToKICAgICAgICByYWlzZSBIVFRQRXhjZXB0aW9uKHN0YXR1c19jb2RlPTQwMCwgZGV0YWlsPSJSYXRpbmcgaGFydXMgYW5na2EgMSBzYW1wYWkgNS4iKQogICAgcmV0dXJuIHZhbHVlCgoKQHJvdXRlci5nZXQoIi9hcGkvYm9va3Mve2Jvb2tfaWR9L3JhdGluZ3MiKQphc3luYyBkZWYgZ2V0X2Jvb2tfcmF0aW5ncyhib29rX2lkOiBzdHIsIGF1dGhvcml6YXRpb246IE9wdGlvbmFsW3N0cl0gPSBIZWFkZXIoTm9uZSkpOgogICAgIiIiRGFmdGFyIHJhdGluZyArIHJhdGEtcmF0YSArIHNlYmFyYW4gdW50dWsgc2F0dSBidWt1IChwdWJsaWspLgoKICAgIEthbGF1IGFkYSB0b2tlbiwgaWt1dCBtZW5nZW1iYWxpa2FuIHJhdGluZyBtaWxpayB1c2VyIGl0dSBzZW5kaXJpCiAgICAobXlSYXRpbmcpIHN1cGF5YSBmb3JtIGJpc2EgdGVyaXNpIG5pbGFpIGxhbWFueWEuCiAgICAiIiIKICAgIHVzZXIgPSBnZXRfdXNlcl9mcm9tX3Rva2VuKGF1dGhvcml6YXRpb24pCgogICAgY29ubiA9IHNxbGl0ZTMuY29ubmVjdChEQl9OQU1FKQogICAgY3Vyc29yID0gY29ubi5jdXJzb3IoKQogICAgY3Vyc29yLmV4ZWN1dGUoCiAgICAgICAgIlNFTEVDVCByLnJhdGluZywgci5jb21tZW50LCByLmNyZWF0ZWRBdCwgdS5mdWxsTmFtZSAiCiAgICAgICAgIkZST00gcmF0aW5ncyByIEpPSU4gdXNlcnMgdSBPTiB1LmlkID0gci51c2VyX2lkICIKICAgICAgICAiV0hFUkUgci5ib29rX2lkID0gPyBPUkRFUiBCWSByLmNyZWF0ZWRBdCBERVNDIiwKICAgICAgICAoYm9va19pZCwpCiAgICApCiAgICByYXRpbmdzID0gWwogICAgICAgIHsKICAgICAgICAgICAgInVzZXJOYW1lIjogcm93WzNdLAogICAgICAgICAgICAicmF0aW5nIjogcm93WzBdLAogICAgICAgICAgICAiY29tbWVudCI6IHJvd1sxXSwKICAgICAgICAgICAgImNyZWF0ZWRBdCI6IHJvd1syXSwKICAgICAgICB9CiAgICAgICAgZm9yIHJvdyBpbiBjdXJzb3IuZmV0Y2hhbGwoKQogICAgXQogICAgc3VtbWFyeSA9IF9zdW1tYXJ5KGN1cnNvciwgYm9va19pZCkKCiAgICBteV9yYXRpbmcgPSBOb25lCiAgICBpZiB1c2VyOgogICAgICAgIGN1cnNvci5leGVjdXRlKAogICAgICAgICAgICAiU0VMRUNUIHJhdGluZywgY29tbWVudCBGUk9NIHJhdGluZ3MgV0hFUkUgYm9va19pZCA9ID8gQU5EIHVzZXJfaWQgPSA/IiwKICAgICAgICAgICAgKGJvb2tfaWQsIHVzZXJbImlkIl0pCiAgICAgICAgKQogICAgICAgIHJvdyA9IGN1cnNvci5mZXRjaG9uZSgpCiAgICAgICAgaWYgcm93OgogICAgICAgICAgICBteV9yYXRpbmcgPSB7InJhdGluZyI6IHJvd1swXSwgImNvbW1lbnQiOiByb3dbMV19CgogICAgY29ubi5jbG9zZSgpCiAgICByZXR1cm4gewogICAgICAgICJib29rSWQiOiBib29rX2lkLAogICAgICAgICoqc3VtbWFyeSwKICAgICAgICAibXlSYXRpbmciOiBteV9yYXRpbmcsCiAgICAgICAgInJhdGluZ3MiOiByYXRpbmdzLAogICAgfQoKCkByb3V0ZXIucG9zdCgiL2FwaS9ib29rcy97Ym9va19pZH0vcmF0aW5ncyIpCmFzeW5jIGRlZiBzdWJtaXRfcmF0aW5nKGJvb2tfaWQ6IHN0ciwgZGF0YTogZGljdCwgYXV0aG9yaXphdGlvbjogT3B0aW9uYWxbc3RyXSA9IEhlYWRlcihOb25lKSk6CiAgICAiIiJTaW1wYW4gYXRhdSB1YmFoIHJhdGluZyB1c2VyIHVudHVrIHNhdHUgYnVrdS4gW0F1dGhdCgogICAgSGFueWEgcGVtYmVsaSBidWt1IHlhbmcgYmlzYSBtZW1iZXJpIHJhdGluZy4KICAgICIiIgogICAgdXNlciA9IGdldF91c2VyX2Zyb21fdG9rZW4oYXV0aG9yaXphdGlvbikKICAgIGlmIG5vdCB1c2VyOgogICAgICAgIHJhaXNlIEhUVFBFeGNlcHRpb24oc3RhdHVzX2NvZGU9NDAxLCBkZXRhaWw9IlVuYXV0aG9yaXplZCIpCgogICAgcmF0aW5nID0gX3ZhbGlkYXRlX3JhdGluZyhkYXRhLmdldCgicmF0aW5nIikpCgogICAgY29tbWVudCA9IGRhdGEuZ2V0KCJjb21tZW50IikKICAgIGNvbW1lbnQgPSBzdHIoY29tbWVudCkuc3RyaXAoKSBpZiBjb21tZW50IGlzIG5vdCBOb25lIGVsc2UgIiIKICAgIGlmIGxlbihjb21tZW50KSA+IE1BWF9DT01NRU5UX0xFTkdUSDoKICAgICAgICByYWlzZSBIVFRQRXhjZXB0aW9uKAogICAgICAgICAgICBzdGF0dXNfY29kZT00MDAsCiAgICAgICAgICAgIGRldGFpbD1mIktvbWVudGFyIHRlcmxhbHUgcGFuamFuZyAobWFrcyB7TUFYX0NPTU1FTlRfTEVOR1RIfSBrYXJha3RlcikuIiwKICAgICAgICApCgogICAgaWYgbm90IF91c2VyX2hhc19wdXJjaGFzZWQodXNlclsiaWQiXSwgYm9va19pZCk6CiAgICAgICAgcmFpc2UgSFRUUEV4Y2VwdGlvbigKICAgICAgICAgICAgc3RhdHVzX2NvZGU9NDAzLAogICAgICAgICAgICBkZXRhaWw9IkhhbnlhIHBlbWJlbGkgYnVrdSBpbmkgeWFuZyBiaXNhIG1lbWJlcmkgcmF0aW5nLiIsCiAgICAgICAgKQoKICAgIG5vdyA9IGdldF90aW1lc3RhbXAoKQogICAgY29ubiA9IHNxbGl0ZTMuY29ubmVjdChEQl9OQU1FKQogICAgY3Vyc29yID0gY29ubi5jdXJzb3IoKQogICAgY3Vyc29yLmV4ZWN1dGUoCiAgICAgICAgIklOU0VSVCBJTlRPIHJhdGluZ3MgKGJvb2tfaWQsIHVzZXJfaWQsIHJhdGluZywgY29tbWVudCwgY3JlYXRlZEF0LCB1cGRhdGVkQXQpICIKICAgICAgICAiVkFMVUVTICg/LCA/LCA/LCA/LCA/LCA/KSAiCiAgICAgICAgIk9OIENPTkZMSUNUKGJvb2tfaWQsIHVzZXJfaWQpIERPIFVQREFURSBTRVQgIgogICAgICAgICJyYXRpbmcgPSBleGNsdWRlZC5yYXRpbmcsIGNvbW1lbnQgPSBleGNsdWRlZC5jb21tZW50LCB1cGRhdGVkQXQgPSBleGNsdWRlZC51cGRhdGVkQXQiLAogICAgICAgIChib29rX2lkLCB1c2VyWyJpZCJdLCByYXRpbmcsIGNvbW1lbnQgb3IgTm9uZSwgbm93LCBub3cpCiAgICApCiAgICBjb25uLmNvbW1pdCgpCiAgICBzdW1tYXJ5ID0gX3N1bW1hcnkoY3Vyc29yLCBib29rX2lkKQogICAgY29ubi5jbG9zZSgpCgogICAgcmV0dXJuIHsKICAgICAgICAiYm9va0lkIjogYm9va19pZCwKICAgICAgICAicmF0aW5nIjogcmF0aW5nLAogICAgICAgICJjb21tZW50IjogY29tbWVudCBvciBOb25lLAogICAgICAgICoqc3VtbWFyeSwKICAgIH0KCgpAcm91dGVyLmRlbGV0ZSgiL2FwaS9ib29rcy97Ym9va19pZH0vcmF0aW5ncyIpCmFzeW5jIGRlZiBkZWxldGVfcmF0aW5nKGJvb2tfaWQ6IHN0ciwgYXV0aG9yaXphdGlvbjogT3B0aW9uYWxbc3RyXSA9IEhlYWRlcihOb25lKSk6CiAgICAiIiJIYXB1cyByYXRpbmcgbWlsaWsgc2VuZGlyaSB1bnR1ayBzYXR1IGJ1a3UuIFtBdXRoXSIiIgogICAgdXNlciA9IGdldF91c2VyX2Zyb21fdG9rZW4oYXV0aG9yaXphdGlvbikKICAgIGlmIG5vdCB1c2VyOgogICAgICAgIHJhaXNlIEhUVFBFeGNlcHRpb24oc3RhdHVzX2NvZGU9NDAxLCBkZXRhaWw9IlVuYXV0aG9yaXplZCIpCgogICAgY29ubiA9IHNxbGl0ZTMuY29ubmVjdChEQl9OQU1FKQogICAgY3Vyc29yID0gY29ubi5jdXJzb3IoKQogICAgY3Vyc29yLmV4ZWN1dGUoCiAgICAgICAgIkRFTEVURSBGUk9NIHJhdGluZ3MgV0hFUkUgYm9va19pZCA9ID8gQU5EIHVzZXJfaWQgPSA/IiwKICAgICAgICAoYm9va19pZCwgdXNlclsiaWQiXSkKICAgICkKICAgIGlmIGN1cnNvci5yb3djb3VudCA9PSAwOgogICAgICAgIGNvbm4uY2xvc2UoKQogICAgICAgIHJhaXNlIEhUVFBFeGNlcHRpb24oCiAgICAgICAgICAgIHN0YXR1c19jb2RlPTQwNCwgZGV0YWlsPSJCZWx1bSBhZGEgcmF0aW5nIGRhcmkga2FtdSB1bnR1ayBidWt1IGluaS4iCiAgICAgICAgKQogICAgY29ubi5jb21taXQoKQogICAgc3VtbWFyeSA9IF9zdW1tYXJ5KGN1cnNvciwgYm9va19pZCkKICAgIGNvbm4uY2xvc2UoKQoKICAgIHJldHVybiB7InN1Y2Nlc3MiOiBUcnVlLCAqKnN1bW1hcnl9Cg==
+"""Rating dan ulasan buku (bintang 1-5 + komentar opsional).
+
+Hanya pembeli buku yang bisa memberi rating — dicek lewat riwayat
+transaksi, sama seperti endpoint check di transaction.py. Satu user
+satu rating per buku; mengirim lagi berarti mengubah rating lama.
+"""
+from fastapi import APIRouter, HTTPException, Header
+from typing import Optional
+import sqlite3
+import json
+from models import DB_NAME, get_user_from_token
+from utils import get_timestamp
+
+router = APIRouter()
+
+MAX_COMMENT_LENGTH = 1000
+
+
+def _user_has_purchased(user_id: str, book_id: str) -> bool:
+    """Cek apakah user pernah membeli buku ini (scan items transaksi)."""
+    conn = sqlite3.connect(DB_NAME)
+    cursor = conn.cursor()
+    cursor.execute(
+        "SELECT items FROM transactions WHERE user_id = ?",
+        (user_id,)
+    )
+    rows = cursor.fetchall()
+    conn.close()
+
+    for row in rows:
+        try:
+            items = json.loads(row[0]) or []
+        except (TypeError, ValueError):
+            items = []
+        for item in items:
+            if str(item.get("id") or "").strip() == str(book_id).strip():
+                return True
+    return False
+
+
+def _summary(cursor, book_id: str) -> dict:
+    """Rata-rata, jumlah, dan sebaran bintang 1-5 untuk satu buku."""
+    cursor.execute(
+        "SELECT COUNT(*), AVG(rating) FROM ratings WHERE book_id = ?",
+        (book_id,)
+    )
+    count, average = cursor.fetchone()
+    cursor.execute(
+        "SELECT rating, COUNT(*) FROM ratings WHERE book_id = ? GROUP BY rating",
+        (book_id,)
+    )
+    distribution = {str(star): 0 for star in range(1, 6)}
+    for star, n in cursor.fetchall():
+        distribution[str(star)] = n
+    return {
+        "count": count,
+        "average": round(average, 1) if average is not None else 0,
+        "distribution": distribution,
+    }
+
+
+def _validate_rating(value) -> int:
+    """Rating harus bilangan bulat 1-5 (float bernilai bulat diterima)."""
+    if isinstance(value, bool):
+        raise HTTPException(status_code=400, detail="Rating harus angka 1 sampai 5.")
+    if isinstance(value, float) and value.is_integer():
+        value = int(value)
+    if not isinstance(value, int) or value < 1 or value > 5:
+        raise HTTPException(status_code=400, detail="Rating harus angka 1 sampai 5.")
+    return value
+
+
+@router.get("/api/books/{book_id}/ratings")
+async def get_book_ratings(book_id: str, authorization: Optional[str] = Header(None)):
+    """Daftar rating + rata-rata + sebaran untuk satu buku (publik).
+
+    Kalau ada token, ikut mengembalikan rating milik user itu sendiri
+    (myRating) supaya form bisa terisi nilai lamanya.
+    """
+    user = get_user_from_token(authorization)
+
+    conn = sqlite3.connect(DB_NAME)
+    cursor = conn.cursor()
+    cursor.execute(
+        "SELECT r.rating, r.comment, r.createdAt, u.fullName "
+        "FROM ratings r JOIN users u ON u.id = r.user_id "
+        "WHERE r.book_id = ? ORDER BY r.createdAt DESC",
+        (book_id,)
+    )
+    ratings = [
+        {
+            "userName": row[3],
+            "rating": row[0],
+            "comment": row[1],
+            "createdAt": row[2],
+        }
+        for row in cursor.fetchall()
+    ]
+    summary = _summary(cursor, book_id)
+
+    my_rating = None
+    if user:
+        cursor.execute(
+            "SELECT rating, comment FROM ratings WHERE book_id = ? AND user_id = ?",
+            (book_id, user["id"])
+        )
+        row = cursor.fetchone()
+        if row:
+            my_rating = {"rating": row[0], "comment": row[1]}
+
+    conn.close()
+    return {
+        "bookId": book_id,
+        **summary,
+        "myRating": my_rating,
+        "ratings": ratings,
+    }
+
+
+@router.post("/api/books/{book_id}/ratings")
+async def submit_rating(book_id: str, data: dict, authorization: Optional[str] = Header(None)):
+    """Simpan atau ubah rating user untuk satu buku. [Auth]
+
+    Hanya pembeli buku yang bisa memberi rating.
+    """
+    user = get_user_from_token(authorization)
+    if not user:
+        raise HTTPException(status_code=401, detail="Unauthorized")
+
+    rating = _validate_rating(data.get("rating"))
+
+    comment = data.get("comment")
+    comment = str(comment).strip() if comment is not None else ""
+    if len(comment) > MAX_COMMENT_LENGTH:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Komentar terlalu panjang (maks {MAX_COMMENT_LENGTH} karakter).",
+        )
+
+    if not _user_has_purchased(user["id"], book_id):
+        raise HTTPException(
+            status_code=403,
+            detail="Hanya pembeli buku ini yang bisa memberi rating.",
+        )
+
+    now = get_timestamp()
+    conn = sqlite3.connect(DB_NAME)
+    cursor = conn.cursor()
+    cursor.execute(
+        "INSERT INTO ratings (book_id, user_id, rating, comment, createdAt, updatedAt) "
+        "VALUES (?, ?, ?, ?, ?, ?) "
+        "ON CONFLICT(book_id, user_id) DO UPDATE SET "
+        "rating = excluded.rating, comment = excluded.comment, updatedAt = excluded.updatedAt",
+        (book_id, user["id"], rating, comment or None, now, now)
+    )
+    conn.commit()
+    summary = _summary(cursor, book_id)
+    conn.close()
+
+    return {
+        "bookId": book_id,
+        "rating": rating,
+        "comment": comment or None,
+        **summary,
+    }
+
+
+@router.delete("/api/books/{book_id}/ratings")
+async def delete_rating(book_id: str, authorization: Optional[str] = Header(None)):
+    """Hapus rating milik sendiri untuk satu buku. [Auth]"""
+    user = get_user_from_token(authorization)
+    if not user:
+        raise HTTPException(status_code=401, detail="Unauthorized")
+
+    conn = sqlite3.connect(DB_NAME)
+    cursor = conn.cursor()
+    cursor.execute(
+        "DELETE FROM ratings WHERE book_id = ? AND user_id = ?",
+        (book_id, user["id"])
+    )
+    if cursor.rowcount == 0:
+        conn.close()
+        raise HTTPException(
+            status_code=404, detail="Belum ada rating dari kamu untuk buku ini."
+        )
+    conn.commit()
+    summary = _summary(cursor, book_id)
+    conn.close()
+
+    return {"success": True, **summary}
