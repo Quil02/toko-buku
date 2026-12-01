@@ -252,7 +252,10 @@ async function fetchBySubject({ subject, perPage, page }) {
   if (!response.ok) return [];
   const data = await response.json();
   if (!data.docs || !Array.isArray(data.docs)) return [];
-  return data.docs.map(normalizeBookData).filter(b => b && b.hasRealCover);
+  // Tandai tiap buku dengan subject-nya — data search Open Library
+  // tidak membawa subject, jadi tanpa ini label kartu selalu 'Umum'.
+  return data.docs.map(normalizeBookData).filter(b => b && b.hasRealCover)
+    .map(b => ({ ...b, category: subject, categories: [subject] }));
 }
 
 export async function fetchBooks({ query = '', category = '', maxResults = 24, page = 1 } = {}) {
@@ -306,6 +309,15 @@ export async function fetchBooks({ query = '', category = '', maxResults = 24, p
     }
 
     const books = data.docs.map(normalizeBookData).filter(b => b && b.hasRealCover);
+    // Kalau ada kategori yang diminta, hasil ini memang buku kategori
+    // itu (query membawa subject=kategori) — tandai supaya label
+    // kartu menampilkan kategori buku itu sendiri.
+    if (category) {
+      for (const b of books) {
+        b.category = category;
+        b.categories = [category];
+      }
+    }
     return books;
   } catch (error) {
     console.error('Error fetching books from Open Library:', error);
