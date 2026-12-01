@@ -70,6 +70,45 @@ def _validate_rating(value) -> int:
     return value
 
 
+@router.get("/api/books/ratings/averages")
+async def get_ratings_averages(ids: str = ""):
+    """Rata-rata + jumlah rating untuk banyak buku sekaligus.
+
+    Dipakai kartu katalog, keranjang, dan wishlist supaya cukup satu
+    request untuk semua buku yang tampil. Buku tanpa rating ikut
+    dikembalikan dengan average 0 dan count 0. Maks 100 id.
+    """
+    book_ids = []
+    for raw in (ids or "").split(","):
+        book_id = raw.strip()
+        if book_id and book_id not in book_ids:
+            book_ids.append(book_id)
+    book_ids = book_ids[:100]
+
+    result = {
+        book_id: {"average": 0, "count": 0} for book_id in book_ids
+    }
+    if not book_ids:
+        return {"ratings": result}
+
+    conn = sqlite3.connect(DB_NAME)
+    cursor = conn.cursor()
+    placeholders = ",".join("?" for _ in book_ids)
+    cursor.execute(
+        f"SELECT book_id, COUNT(*), AVG(rating) FROM ratings "
+        f"WHERE book_id IN ({placeholders}) GROUP BY book_id",
+        book_ids,
+    )
+    for book_id, count, average in cursor.fetchall():
+        result[book_id] = {
+            "average": round(average, 1) if average is not None else 0,
+            "count": count,
+        }
+    conn.close()
+
+    return {"ratings": result}
+
+
 @router.get("/api/books/{book_id}/ratings")
 async def get_book_ratings(book_id: str, authorization: Optional[str] = Header(None)):
     """Daftar rating + rata-rata + sebaran untuk satu buku (publik).
