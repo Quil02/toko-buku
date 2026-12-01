@@ -2,7 +2,8 @@ import { initMobileNav } from '../utils/mobileNav.js';
 import { fetchBookById } from '../api/bookApi.js';
 import { addToWishlist, isInWishlist, removeFromWishlist } from '../api/wishlistApi.js';
 import { addToCart, isInCart } from '../api/cartApi.js';
-import { isPurchased } from '../api/paymentApi.js';
+import { isPurchased, formatDate } from '../api/paymentApi.js';
+import { getBookRatings, submitRating, deleteRating } from '../api/ratingApi.js';
 import { getUser, isAuthenticated, isGuest, clearAuth, redirectIfAdmin } from '../utils/authStorage.js';
 
 // Admin tidak boleh di halaman ini
@@ -68,6 +69,172 @@ function initNavbarAuth() {
       <a href="register.html" class="btn btn-primary">Daftar</a>
     `;
   }
+}
+
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/**
+ * Bintang 1-5 sebagai teks (★ terisi, ☆ kosong).
+ * Dipakai di ringkasan dan daftar ulasan.
+ */
+function starsString(rating) {
+  const filled = Math.max(0, Math.min(5, Math.round(rating || 0)));
+  return '★'.repeat(filled) + '☆'.repeat(5 - filled);
+}
+
+/**
+ * Isi ringkasan rating di kolom info + bagian ulasan di bawah detail.
+ * Form hanya tampil untuk pembeli buku; yang belum beli atau belum
+ * login hanya melihat ringkasan, daftar ulasan, dan catatan.
+ */
+async function renderReviews(book) {
+  const summaryEl = document.getElementById('ratingSummary');
+  const sectionEl = document.getElementById('reviewsSection');
+  if (!summaryEl || !sectionEl) return;
+
+  const data = await getBookRatings(book.id);
+
+  // --- Ringkasan di kolom info ---
+  if (data.count === 0) {
+    summaryEl.textContent = 'Belum ada penilaian';
+  } else {
+    const averageId = Number(data.average).toFixed(1).replace('.', ',');
+    summaryEl.innerHTML = `
+      <span class="rating-stars">${starsString(data.average)}</span>
+      <strong>${averageId}</strong>
+      <span>· ${data.count} penilaian</span>
+    `;
+  }
+
+  // --- Sebaran bintang ---
+  const bars = [5, 4, 3, 2, 1].map((star) => {
+    const n = data.distribution[star] || 0;
+    const pct = data.count > 0 ? Math.round((n / data.count) * 100) : 0;
+    return `
+      <div class="rating-bar-row">
+        <span class="rating-bar-label">${star}★</span>
+        <div class="rating-bar-track"><div class="rating-bar-fill" style="width: ${pct}%"></div></div>
+        <span class="rating-bar-count">${n}</span>
+      </div>
+    `;
+  }).join('');
+
+  // --- Daftar ulasan ---
+  const list = data.ratings.length === 0
+    ? '<p class="reviews-empty">Belum ada ulasan. Jadilah yang pertama memberi rating!</p>'
+    : data.ratings.map((review) => `
+      <div class="review-item">
+        <div class="review-item-header">
+          <span class="review-item-user">${escapeHtml(review.userName)}</span>
+          <span class="review-item-date">${formatDate(review.createdAt)}</span>
+        </div>
+        <div class="review-item-rating">${starsString(review.rating)}</div>
+        ${review.comment ? `<div class="review-item-comment">${escapeHtml(review.comment)}</div>` : ''}
+      </div>
+    `).join('');
+
+  // --- Form / catatan ---
+  const isUserLoggedIn = isAuthenticated() && !isGuest();
+  const alreadyPurchased = isUserLoggedIn ? await isPurchased(book.id) : false;
+  let formHtml = '';
+  if (!isUserLoggedIn) {
+    formHtml = `
+      <p class="review-note">Masuk dulu untuk memberi rating.
+        <a href="login.html?redirect=${encodeURIComponent(window.location.href)}">Masuk</a>
+      </p>
+    `;
+  } else if (!alreadyPurchased) {
+    formHtml = '<p class="review-note">Beli buku ini dulu untuk memberi rating.</p>';
+  } else {
+    const myRating = data.myRating;
+    formHtml = `
+      <div class="review-form-container">
+        <div class="review-form-title">${myRating ? 'Rating Kamu' : 'Beri Rating'}</div>
+        <div class="star-rating-input" id="starInput">
+          ${[1, 2, 3, 4, 5].map((n) => `<span class="star" data-value="${n}">★</span>`).join('')}
+        </div>
+        <textarea id="reviewComment" class="review-comment-input" maxlength="1000"
+          placeholder="Tulis ulasanmu (opsional)...">${myRating?.comment ? escapeHtml(myRating.comment) : ''}</textarea>
+        <p class="review-error hidden" id="reviewError"></p>
+        <div class="review-form-actions">
+          <button class="btn btn-primary" id="btnSubmitRating">${myRating ? 'Perbarui Rating' : 'Kirim Rating'}</button>
+          ${myRating ? '<button class="btn btn-outline" id="btnDeleteRating">Hapus Rating</button>' : ''}
+        </div>
+      </div>
+    `;
+  }
+
+  sectionEl.innerHTML = `
+    <div class="reviews-header"><h3>Ulasan Pembeli</h3></div>
+    <div class="rating-bars">${bars}</div>
+    <div class="reviews-list">${list}</div>
+    ${formHtml}
+  `;
+
+  // --- Pasang interaksi form (kalau tampil) ---
+  const starInput = document.getElementById('starInput');
+  if (!starInput) return;
+
+  let selectedRating = data.myRating?.rating || 0;
+  const stars = [...starInput.querySelectorAll('.star')];
+  const paintStars = (n) => {
+    stars.forEach((star) => {
+      star.classList.toggle('active', Number(star.dataset.value) <= n);
+    });
+  };
+  paintStars(selectedRating);
+  stars.forEach((star) => {
+    star.addEventListener('click', () => {
+      selectedRating = Number(star.dataset.value);
+      paintStars(selectedRating);
+    });
+    star.addEventListener('mouseenter', () => {
+      stars.forEach((s) => {
+        s.classList.toggle('hovered', Number(s.dataset.value) <= Number(star.dataset.value));
+      });
+    });
+    star.addEventListener('mouseleave', () => {
+      stars.forEach((s) => s.classList.remove('hovered'));
+    });
+  });
+
+  const errorEl = document.getElementById('reviewError');
+  const btnSubmit = document.getElementById('btnSubmitRating');
+  btnSubmit?.addEventListener('click', async () => {
+    if (!selectedRating) {
+      errorEl.textContent = 'Pilih dulu bintangnya (1-5).';
+      errorEl.classList.remove('hidden');
+      return;
+    }
+    btnSubmit.disabled = true;
+    try {
+      const comment = document.getElementById('reviewComment')?.value.trim() || '';
+      await submitRating(book.id, { rating: selectedRating, comment });
+      await renderReviews(book);
+    } catch (error) {
+      errorEl.textContent = error.message || 'Gagal menyimpan rating.';
+      errorEl.classList.remove('hidden');
+      btnSubmit.disabled = false;
+    }
+  });
+
+  document.getElementById('btnDeleteRating')?.addEventListener('click', async () => {
+    if (!window.confirm('Hapus rating kamu untuk buku ini?')) return;
+    try {
+      await deleteRating(book.id);
+      await renderReviews(book);
+    } catch (error) {
+      errorEl.textContent = error.message || 'Gagal menghapus rating.';
+      errorEl.classList.remove('hidden');
+    }
+  });
 }
 
 /**
@@ -155,6 +322,8 @@ async function loadBookDetail() {
           <h1 class="book-detail-title">${book.title}</h1>
           <p class="book-detail-authors">Oleh: <strong>${book.authors.join(', ')}</strong></p>
 
+          <div class="book-detail-rating-summary" id="ratingSummary">Memuat penilaian...</div>
+
           <div class="book-detail-price">
             ${formatRupiah(book.price)}
           </div>
@@ -205,6 +374,8 @@ async function loadBookDetail() {
           </div>
         </div>
       </section>
+
+      <section class="reviews-section" id="reviewsSection"></section>
     `;
 
     if (isUserLoggedIn) {
@@ -257,6 +428,9 @@ async function loadBookDetail() {
         }
       });
     }
+
+    // Ringkasan + ulasan (publik — jalan untuk tamu maupun pembeli).
+    await renderReviews(book);
 
   } catch (error) {
     breadcrumbTitle.textContent = 'Kesalahan';

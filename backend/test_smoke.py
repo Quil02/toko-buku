@@ -177,6 +177,113 @@ def main():
               status == 200 and body.get("paymentMethod") == "qris",
               f"status={status}, body={body}")
 
+        # Rating: buku baru belum punya penilaian.
+        status, body = http("GET", "/api/books/OL45804W/ratings", token=token)
+        check("GET rating buku baru: 0 penilaian",
+              status == 200 and body.get("count") == 0 and body.get("average") == 0
+              and body.get("ratings") == [] and body.get("myRating") is None,
+              f"status={status}, body={body}")
+
+        # Rating buku yang belum dibeli harus ditolak 403.
+        status, body = http("POST", "/api/books/OL99999W/ratings",
+                            {"rating": 5, "comment": "Bagus"}, token=token)
+        check("POST rating buku yang belum dibeli ditolak 403",
+              status == 403, f"status={status}, body={body}")
+
+        # Rating di luar 1-5 harus ditolak 400.
+        for nilai in (0, 6, "lima"):
+            status, body = http("POST", "/api/books/OL45804W/ratings",
+                                {"rating": nilai}, token=token)
+            check(f"POST rating {nilai!r} ditolak 400",
+                  status == 400, f"status={status}, body={body}")
+
+        # Rating tanpa login harus ditolak 401.
+        status, body = http("POST", "/api/books/OL45804W/ratings", {"rating": 5})
+        check("POST rating tanpa token ditolak 401",
+              status == 401, f"status={status}, body={body}")
+
+        # Komentar lebih dari 1000 karakter ditolak 400.
+        status, body = http("POST", "/api/books/OL45804W/ratings",
+                            {"rating": 5, "comment": "x" * 1001}, token=token)
+        check("POST rating komentar >1000 karakter ditolak 400",
+              status == 400, f"status={status}, body={body}")
+
+        # Rating 5 dari pembeli berhasil, rata-rata 5.0, jumlah 1.
+        status, body = http("POST", "/api/books/OL45804W/ratings",
+                            {"rating": 5, "comment": "Bukunya bagus!"}, token=token)
+        check("POST rating 5 oleh pembeli berhasil",
+              status == 200 and body.get("average") == 5.0 and body.get("count") == 1,
+              f"status={status}, body={body}")
+
+        # Kirim lagi = ubah rating, bukan dobel: rata-rata 4.0, jumlah tetap 1.
+        status, body = http("POST", "/api/books/OL45804W/ratings",
+                            {"rating": 4, "comment": "Setelah dibaca ulang, 4 saja."},
+                            token=token)
+        check("POST rating kedua mengubah rating lama",
+              status == 200 and body.get("average") == 4.0 and body.get("count") == 1,
+              f"status={status}, body={body}")
+
+        # User kedua membeli buku yang sama lalu memberi rating 2:
+        # rata-rata (4+2)/2 = 3.0, jumlah 2, sebaran 4:1 dan 2:1.
+        email2 = f"smoke-{uuid.uuid4().hex[:8]}@contoh.id"
+        status, body = http("POST", "/api/auth/register", {
+            "fullName": "Smoke Kedua", "email": email2, "password": "rahasia123",
+        })
+        check("register akun kedua berhasil",
+              status == 200 and body.get("success") is True,
+              f"status={status}, body={body}")
+        status, body = http("POST", "/api/auth/login", {
+            "emailOrUsername": email2, "password": "rahasia123",
+        })
+        token2 = body.get("token") if isinstance(body, dict) else None
+        check("login akun kedua berhasil",
+              status == 200 and bool(token2), f"status={status}, body={body}")
+        if token2:
+            status, body = http("POST", "/api/transactions", {
+                "items": [{"id": "OL45804W", "title": "Buku Uji", "authors": ["Penulis Uji"]}],
+                "paymentMethod": "qris",
+                "buyer": {"name": "Smoke Kedua", "email": email2},
+            }, token=token2)
+            check("akun kedua membeli buku yang sama",
+                  status == 200, f"status={status}, body={body}")
+            status, body = http("POST", "/api/books/OL45804W/ratings",
+                                {"rating": 2}, token=token2)
+            check("akun kedua memberi rating 2",
+                  status == 200 and body.get("average") == 3.0
+                  and body.get("count") == 2,
+                  f"status={status}, body={body}")
+
+        status, body = http("GET", "/api/books/OL45804W/ratings", token=token)
+        check("GET rating: rata-rata 3.0, sebaran 4:1 dan 2:1, myRating 4",
+              status == 200 and body.get("average") == 3.0 and body.get("count") == 2
+              and body.get("distribution") == {"1": 0, "2": 1, "3": 0, "4": 1, "5": 0}
+              and (body.get("myRating") or {}).get("rating") == 4
+              and len(body.get("ratings") or []) == 2,
+              f"status={status}, body={body}")
+
+        # Hapus rating sendiri: jumlah 1, rata-rata tinggal 2.0.
+        status, body = http("DELETE", "/api/books/OL45804W/ratings", token=token)
+        check("DELETE rating sendiri berhasil",
+              status == 200 and body.get("count") == 1 and body.get("average") == 2.0,
+              f"status={status}, body={body}")
+        status, body = http("DELETE", "/api/books/OL45804W/ratings", token=token)
+        check("DELETE rating yang sudah tidak ada ditolak 404",
+              status == 404, f"status={status}, body={body}")
+
+        # Endpoint batch untuk kartu katalog/keranjang/wishlist.
+        status, body = http(
+            "GET", "/api/books/ratings/averages?ids=OL45804W,OL99999W", token=token)
+        ratings = body.get("ratings") if isinstance(body, dict) else None
+        check("GET averages batch: buku berating + buku tanpa rating",
+              status == 200 and ratings is not None
+              and ratings.get("OL45804W") == {"average": 2.0, "count": 1}
+              and ratings.get("OL99999W") == {"average": 0, "count": 0},
+              f"status={status}, body={body}")
+        status, body = http("GET", "/api/books/ratings/averages", token=token)
+        check("GET averages tanpa ids mengembalikan map kosong",
+              status == 200 and body.get("ratings") == {},
+              f"status={status}, body={body}")
+
         # Wishlist tanpa id harus ditolak 400.
         status, body = http("POST", "/api/wishlist",
                             {"title": "Tanpa ID"}, token=token)

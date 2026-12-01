@@ -66,6 +66,7 @@ backend/
 │   ├── cart.py                    # GET/POST/DELETE /api/cart/*
 │   ├── wishlist.py                # GET/POST/DELETE /api/wishlist/*
 │   ├── transaction.py             # GET/POST /api/transactions/*
+│   ├── rating.py                  # GET/POST/DELETE /api/books/{id}/ratings
 │   └── admin.py                   # /api/admin/* (stats, transaksi, kelola user)
 └── utils/                          # UTILITIES: Helper functions
     ├── pricing.py                 # generate_price_from_id()
@@ -92,6 +93,7 @@ js/
 │   ├── cartApi.js                 # getCart(), addToCart(), ...
 │   ├── wishlistApi.js             # getWishlist(), addToWishlist(), ...
 │   ├── paymentApi.js              # createTransaction(), formatRupiah()
+│   ├── ratingApi.js               # getBookRatings(), submitRating(), deleteRating()
 │   └── adminApi.js                # getAdminStats(), getAllUsers(), banUser(), unbanUser()
 ├── pages/                          # CONTROLLER + VIEW (hybrid)
 │   ├── catalog.js                 # Event handlers + render katalog
@@ -397,6 +399,25 @@ Authorization: Bearer <token>
 | `GET` | `/api/transactions` | Riwayat transaksi |
 | `GET` | `/api/transactions/check/{book_id}` | Cek buku sudah dibeli |
 | `DELETE` | `/api/transactions` | Hapus semua riwayat |
+
+### Ratings
+
+Satu rating per user per buku (kirim ulang = ubah). Hanya pembeli buku yang bisa memberi rating.
+
+| Method | Endpoint | Keterangan |
+|--------|----------|------------|
+| `GET` | `/api/books/{book_id}/ratings` | Rata-rata, jumlah, sebaran 1-5, daftar ulasan (+ `myRating` kalau login) |
+| `POST` | `/api/books/{book_id}/ratings` | Simpan/ubah rating **[Auth, harus sudah beli]** |
+| `DELETE` | `/api/books/{book_id}/ratings` | Hapus rating sendiri **[Auth]** |
+| `GET` | `/api/books/ratings/averages?ids=id1,id2` | Rata-rata + jumlah untuk banyak buku (kartu katalog, keranjang, wishlist; maks 100 id) |
+
+**Body POST /api/books/{book_id}/ratings:**
+```json
+{
+  "rating": 5,
+  "comment": "Bukunya bagus! (opsional, maks 1000 karakter)"
+}
+```
 
 **Body POST /api/transactions:**
 ```json

@@ -8,6 +8,7 @@ from controllers import (
     cart_router,
     wishlist_router,
     transaction_router,
+    rating_router,
     admin_router,
 )
 
@@ -32,6 +33,7 @@ app.include_router(auth_router)
 app.include_router(cart_router)
 app.include_router(wishlist_router)
 app.include_router(transaction_router)
+app.include_router(rating_router)
 app.include_router(admin_router)
 
 # Health check endpoints

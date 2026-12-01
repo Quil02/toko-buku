@@ -4,6 +4,7 @@ import { initMobileNav } from '../utils/mobileNav.js';
  */
 import { getWishlist, removeFromWishlist } from '../api/wishlistApi.js';
 import { isPurchased } from '../api/paymentApi.js';
+import { fillCardRatings } from '../api/ratingApi.js';
 import { isAuthenticated, isGuest, getUser, clearAuth, redirectIfAdmin } from '../utils/authStorage.js';
 
 // Escape teks sebelum dimasukkan ke innerHTML (cegah XSS).
@@ -151,6 +152,7 @@ function renderWishlist(items, purchasedSet = new Set()) {
           <div class="wishlist-card-category">${escapeHtml(item.category || 'Umum')}</div>
           <h3 class="wishlist-card-title">${escapeHtml(item.title)}</h3>
           <div class="wishlist-card-author">oleh ${escapeHtml(authors)}</div>
+          <div class="wishlist-card-rating" data-rating-for="${escapeHtml(item.id)}"></div>
           <div class="wishlist-card-price-row">
             ${owned
               ? '<div class="wishlist-card-price wishlist-card-price--owned">Sudah Dibeli</div>'
@@ -164,6 +166,9 @@ function renderWishlist(items, purchasedSet = new Set()) {
       </article>
     `;
   }).join('');
+
+  // Isi rating tiap kartu dari satu panggilan batch.
+  fillCardRatings(wishlistGrid);
 
   document.querySelectorAll('.btn-remove-wishlist').forEach(btn => {
     btn.addEventListener('click', async (e) => {
