@@ -2,9 +2,7 @@ import { initMobileNav } from '../utils/mobileNav.js';
 import {
   generatePaymentId,
   formatRupiah,
-  savePayment,
   getPaymentMethods,
-  getPaymentMethodLabel,
 } from "../api/paymentApi.js";
 import { getUser, isAuthenticated, isGuest, clearAuth, redirectIfAdmin } from "../utils/authStorage.js";
 
@@ -28,19 +26,11 @@ const orderIdEl          = document.getElementById("orderId");
 const orderTotalEl       = document.getElementById("orderTotal");
 const btnPay             = document.getElementById("btnPay");
 const checkoutAlert      = document.getElementById("checkoutAlert");
-const successModal       = document.getElementById("successModal");
-const modalOrderId       = document.getElementById("modalOrderId");
-const modalBookTitle     = document.getElementById("modalBookTitle");
-const modalPaymentMethod = document.getElementById("modalPaymentMethod");
-const modalTotal         = document.getElementById("modalTotal");
 const buyerNameEl        = document.getElementById("buyerName");
 const buyerEmailEl       = document.getElementById("buyerEmail");
 
 // Metode pembayaran (dirender dari katalog backend)
 const paymentMethodsEl   = document.getElementById("paymentMethods");
-const paymentDetailCard  = document.getElementById("paymentDetailCard");
-const paymentDetailBody  = document.getElementById("paymentDetailBody");
-const paymentAmountEl    = document.getElementById("paymentAmount");
 
 // Urutan grup seperti di toko buku online (Gramedia): QRIS dulu,
 // lalu Virtual Account.
@@ -107,7 +97,6 @@ function renderOrderSummary() {
   orderIdEl.textContent    = currentPaymentId;
   const total = getTotal();
   orderTotalEl.textContent = formatRupiah(total);
-  if (paymentAmountEl) paymentAmountEl.value = formatRupiah(total);
 
   if (isCartMode) {
     orderBookInfoEl.style.cssText = "display:block; overflow:hidden;";
@@ -210,97 +199,6 @@ function renderPaymentMethods(methods) {
   `).join("");
 }
 
-// ---- Kode QR palsu untuk simulasi ----
-// Pola tetap yang diturunkan dari ID pesanan — BUKAN kode QR asli dan
-// tidak bisa dipakai bayar. Hanya hiasan supaya tampilan mirip toko asli.
-function pseudoQrSvg(seed) {
-  const size = 25;
-  let hash = 0;
-  for (const ch of String(seed)) hash = ((hash * 31) + ch.charCodeAt(0)) >>> 0;
-  const rand = () => {
-    hash = (hash * 1103515245 + 12345) >>> 0;
-    return hash / 4294967296;
-  };
-  const inFinderZone = (x, y) => (x < 8 && y < 8) || (x >= size - 8 && y < 8) || (x < 8 && y >= size - 8);
-
-  let cells = `<rect x="0" y="0" width="${size}" height="${size}" fill="#ffffff" />`;
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      if (inFinderZone(x, y)) continue;
-      if (rand() < 0.45) cells += `<rect x="${x}" y="${y}" width="1" height="1" />`;
-    }
-  }
-  // Tiga kotak penanda sudut khas QR.
-  const finder = (ox, oy) =>
-    `<rect x="${ox}" y="${oy}" width="7" height="7" />` +
-    `<rect x="${ox + 1}" y="${oy + 1}" width="5" height="5" fill="#ffffff" />` +
-    `<rect x="${ox + 2}" y="${oy + 2}" width="3" height="3" />`;
-  cells += finder(0, 0) + finder(size - 7, 0) + finder(0, size - 7);
-
-  return `<svg viewBox="0 0 ${size} ${size}" role="img" aria-label="Kode QR simulasi">${cells}</svg>`;
-}
-
-// ---- Tampilkan instruksi pembayaran sesuai metode ----
-function updatePaymentDetailForm(methodId) {
-  const method = paymentMethodsById.get(methodId);
-
-  if (!method) {
-    paymentDetailCard.style.display = "none";
-    return;
-  }
-
-  paymentDetailCard.style.display = "";
-  paymentAmountEl.value = formatRupiah(getTotal());
-
-  const destination = method.destination || {};
-  const expiryHint = method.expiryMinutes
-    ? `<p class="payment-detail-hint">Bayar dalam ${method.expiryMinutes} menit setelah checkout, atau pesanan batal otomatis.</p>`
-    : "";
-
-  if (method.kind === "va") {
-    paymentDetailBody.innerHTML = `
-      <div class="payment-detail-info">
-        <span class="payment-detail-badge">Virtual Account</span>
-        <p class="payment-detail-hint">Transfer sesuai total pesanan ke nomor Virtual Account berikut.</p>
-      </div>
-      <div class="form-group">
-        <label>Bank Tujuan</label>
-        <input type="text" value="${escapeHtml(destination.name || method.label)}" readonly />
-      </div>
-      <div class="form-group">
-        <label>Nomor Virtual Account</label>
-        <input type="text" value="${escapeHtml(destination.number || "-")}" readonly />
-      </div>
-      <div class="form-group">
-        <label>Atas Nama</label>
-        <input type="text" value="${escapeHtml(destination.owner || "-")}" readonly />
-      </div>
-      ${expiryHint}
-    `;
-  } else if (method.kind === "qris") {
-    paymentDetailBody.innerHTML = `
-      <div class="payment-detail-info">
-        <span class="payment-detail-badge qris">QRIS</span>
-        <p class="payment-detail-hint">Scan dengan m-banking apa pun.</p>
-      </div>
-      <div class="qris-box">
-        ${pseudoQrSvg(currentPaymentId)}
-        <div class="qris-caption">Kode QR simulasi — bukan kode bayar asli</div>
-      </div>
-      ${expiryHint}
-    `;
-  } else {
-    paymentDetailBody.innerHTML = "";
-  }
-}
-
-// Listener perubahan metode pembayaran (delegasi: opsi dirender dinamis)
-paymentMethodsEl.addEventListener("change", (e) => {
-  if (e.target && e.target.name === "paymentMethod") {
-    updatePaymentDetailForm(e.target.value);
-  }
-});
-
 // Muat katalog dari backend lalu render pilihannya.
 async function initPaymentMethods() {
   const methods = await getPaymentMethods();
@@ -363,44 +261,25 @@ btnPay.addEventListener("click", async () => {
       throw new Error("ID buku tidak valid. Silakan kembali ke halaman detail buku.");
     }
 
-    // Harga dan total final dihitung ulang oleh server.
-    const saved = await savePayment({
+    // Pesanan belum disimpan: transaksi baru dicatat saat pembeli menekan
+    // "Saya Sudah Bayar" di halaman pembayaran (payment.html), seperti
+    // toko sungguhan yang menunggu uang masuk dulu.
+    const pendingOrder = {
+      paymentId: currentPaymentId,
       items,
-      paymentMethod: formData.method,
+      total: getTotal(),
       buyer: { name: formData.name, email: formData.email },
+      paymentMethod: formData.method,
       fromCart: isCartMode,
-    });
+      createdAt: new Date().toISOString(),
+    };
+    sessionStorage.setItem("tokobuku_pending_order", JSON.stringify(pendingOrder));
 
-    if (isCartMode) {
-      sessionStorage.removeItem("cart_checkout");
-    }
-
-    const finalId    = saved.id || currentPaymentId;
-    const finalTotal = typeof saved.total === "number" ? saved.total : getTotal();
-
-    orderIdEl.textContent    = finalId;
-    orderTotalEl.textContent = formatRupiah(finalTotal);
-
-    modalOrderId.textContent = finalId;
-    if (isCartMode) {
-      modalBookTitle.textContent = cartItems.map(i => i.title).join(", ");
-      const modalQtyRow = document.getElementById("modalQtyRow");
-      if (modalQtyRow) modalQtyRow.style.display = "";
-      const modalQtyEl = document.getElementById("modalQty");
-      if (modalQtyEl) modalQtyEl.textContent = `${cartItems.length} judul`;
-    } else {
-      modalBookTitle.textContent = bookData.title;
-      const modalQtyRow = document.getElementById("modalQtyRow");
-      if (modalQtyRow) modalQtyRow.style.display = "none";
-    }
-    modalPaymentMethod.textContent = getPaymentMethodLabel(formData.method);
-    modalTotal.textContent = formatRupiah(finalTotal);
-
-    successModal.classList.remove("hidden");
+    window.location.href = "payment.html";
   } catch (error) {
     showAlert(error.message || "Terjadi kesalahan saat memproses pembayaran. Silakan coba lagi.");
     btnPay.disabled    = false;
-    btnPay.innerHTML = "🔒 Bayar Sekarang";
+    btnPay.innerHTML = "Lanjut ke Pembayaran →";
   }
 });
 
@@ -453,6 +332,7 @@ if (!isCartMode && !bookData.id) {
 
 updateNavbar();
 renderOrderSummary();
+orderIdEl.textContent = currentPaymentId;
 prefillUserData();
 initPaymentMethods();
 
